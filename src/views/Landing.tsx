@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
 import { LogoMark } from '@/components/LogoMark';
-import { ScoreRing } from '@/components/charts';
+import { getTriageRecommendation } from '@/lib/triage';
+import { DIMENSIONS } from '@/lib/assessment';
 import { ALT, IMG } from '@/assets/images';
 import { NAME_MAX } from '@/lib/store';
 import { TIPS } from '@/lib/tips';
@@ -33,19 +34,18 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
           </a>
           <nav aria-label="Page" className="hidden items-center gap-7 md:flex">
             {[
-              ['01', 'How it works', '#how-it-works'],
-              ['02', 'Features', '#features'],
-              ['03', 'Questions', '#faq'],
-            ].map(([n, label, sel]) => (
-              <button key={sel} type="button" onClick={() => scrollTo(sel)} className="flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-ink-secondary hover:text-ink">
-                <span className="tabular text-[11px] text-accent">{n}</span>
+              ['How it works', '#how-it-works'],
+              ['What’s inside', '#features'],
+              ['Questions', '#faq'],
+            ].map(([label, sel]) => (
+              <button key={sel} type="button" onClick={() => scrollTo(sel)} className="flex min-h-[44px] items-center text-[14px] font-semibold text-ink-secondary hover:text-ink">
                 {label}
               </button>
             ))}
           </nav>
           {onboarded && (
             <button type="button" onClick={() => go('today')} className="min-h-[44px] rounded-[2px] bg-ink px-5 text-[14.5px] font-semibold text-white hover:bg-accent">
-              Open the app
+              Open today
             </button>
           )}
         </div>
@@ -53,24 +53,21 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
 
       {/* ------------------------------------------------------------ Hero */}
       <section className="relative isolate overflow-hidden border-b border-ink" aria-labelledby={`${id}-h`}>
-        <img src={IMG.hero} alt={ALT.hero} className="absolute inset-0 -z-10 hidden h-full w-full object-cover object-[85%_center] md:block" fetchPriority="high" />
-        <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_right,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_42%,rgba(255,255,255,0)_62%)] md:block" />
-        <div className={cn(WRAP, 'flex flex-col justify-between gap-10 py-10 md:min-h-[calc(100svh-61px)] md:py-14')}>
-          <p className="anim-rise flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
-            <span aria-hidden className="h-3 w-3 bg-accent" /> A calm daily companion — free and private
-          </p>
+        <img src={IMG.hero} alt={ALT.hero} className="absolute inset-0 -z-10 hidden h-full w-full object-cover object-[85%_center] lg:block" fetchPriority="high" />
+        <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_right,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_42%,rgba(255,255,255,0)_62%)] lg:block" />
+        <div className={cn(WRAP, 'flex flex-col justify-center py-12 md:py-16 lg:min-h-[calc(100svh-61px)]')}>
           <div className="max-w-[720px]">
-            <h1 id={`${id}-h`} className="display anim-rise text-[58px] leading-[0.86] sm:text-[88px] lg:text-[120px]">
+            <h1 id={`${id}-h`} className="display anim-rise text-[56px] leading-[0.88] sm:text-[80px] lg:text-[96px]">
               Decide what matters.
               <br />
               <em>Without the overwhelm.</em>
             </h1>
-            <p className="anim-rise mt-7 max-w-[44ch] text-[17px] leading-relaxed text-ink-secondary">
+            <p className="mt-7 max-w-[44ch] text-[17px] leading-relaxed text-ink-secondary">
               Three quick questions sort every task. Log your day, reflect in the evening, and watch your record — and your skills — grow.
             </p>
 
             {onboarded ? (
-              <div className="anim-rise mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <BigButton onClick={() => go('today')} solid>
                   Open today <ArrowRight size={18} aria-hidden />
                 </BigButton>
@@ -78,14 +75,14 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
               </div>
             ) : (
               <form
-                className="anim-rise mt-8 max-w-[560px]"
+                className="mt-8 max-w-[560px]"
                 onSubmit={(e) => {
                   e.preventDefault();
                   go('today');
                 }}
               >
-                <label htmlFor={`${id}-n`} className="text-[13px] font-semibold uppercase tracking-[0.1em]">
-                  What should we call you? <span className="font-medium normal-case tracking-normal text-ink-quiet">(optional)</span>
+                <label htmlFor={`${id}-n`} className="text-[15px] font-semibold">
+                  What should we call you? <span className="font-medium text-ink-secondary">(optional)</span>
                 </label>
                 <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
                   <input
@@ -108,7 +105,7 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
             )}
           </div>
         </div>
-        <img src={IMG.heroSm} alt={ALT.hero} className="block aspect-[16/9] w-full border-t border-ink object-cover object-right md:hidden" />
+        <img src={IMG.heroSm} srcSet={`${IMG.heroSm} 1000w, ${IMG.hero} 2000w`} sizes="100vw" alt={ALT.hero} className="block aspect-[16/9] w-full border-t border-ink object-cover object-right lg:hidden" />
       </section>
 
       {/* ------------------------------------------------------------ Facts strip */}
@@ -121,8 +118,7 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
             ['Grounded in a course', 'The eight-case rule, not guesswork.'],
           ].map(([t, d], i) => (
             <li key={t} className={cn('py-6 pr-4', i % 2 === 1 && 'border-l border-line pl-4 md:pl-6', i >= 2 && 'border-t border-line md:border-t-0', i === 2 && 'md:border-l md:pl-6')}>
-              <span className="tabular text-[12px] font-semibold text-accent">{String(i + 1).padStart(2, '0')}</span>
-              <span className="mt-2 block text-[16px] font-semibold">{t}</span>
+              <span className="block text-[16px] font-bold">{t}</span>
               <span className="mt-0.5 block text-[14px] leading-snug text-ink-secondary">{d}</span>
             </li>
           ))}
@@ -131,17 +127,15 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
 
       {/* ------------------------------------------------------------ How it works */}
       <section id="how-it-works" aria-labelledby={`${id}-how`} className={cn(WRAP, 'scroll-mt-4 py-20 md:py-28')}>
-        <SectionHead n="01" label="How it works" id={`${id}-how`}>
+        <SectionHead id={`${id}-how`}>
           A loop you can keep, <em>one day at a time.</em>
         </SectionHead>
         <ol className="mt-14">
           <Step
             n="01"
-            image={IMG.midday}
-            alt={ALT.midday}
+            figure={<CaseGrid />}
             title="Decide in three questions"
             text="Is it urgent? Is it important to you? Will it take more than five minutes? Every task lands in one of six clear groups — do now, schedule it, keep a buffer, or let it wait."
-            chips={['Do now', 'Attend to soon', 'Schedule it', 'Interruption buffer', 'After important work', 'Brief breaks']}
           />
           <Step
             n="02"
@@ -166,27 +160,28 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
       {/* ------------------------------------------------------------ Features grid */}
       <section id="features" aria-labelledby={`${id}-feat`} className="scroll-mt-4 border-t border-ink bg-canvas py-20 md:py-28">
         <div className={WRAP}>
-          <SectionHead n="02" label="Features" id={`${id}-feat`}>
-            Built to help you <em>follow through.</em>
+          <SectionHead id={`${id}-feat`}>
+            Beyond the list, <em>kept quiet.</em>
           </SectionHead>
           <div className="mt-12 grid gap-px border border-ink bg-ink md:grid-cols-2">
-            <Cell image={IMG.posts} alt={ALT.posts} n="A" title="Post your progress" text="A private feed for wins, thoughts, questions, photos and videos. Share any post to X or your phone’s share sheet — only when you choose." />
-            <Cell image={IMG.stones} alt={ALT.stones} n="B" title="A mirror, not a scorecard" text="Tasks per day, day ratings, your urgent/important mix and a 15-week record of the days you logged." />
-            <article className="flex flex-col justify-between gap-6 bg-surface p-6 sm:flex-row sm:items-center md:p-8">
-              <div>
-                <p className="tabular text-[12px] font-semibold text-accent">C</p>
-                <h3 className="display mt-2 text-[30px] leading-[1]">Know your six skills</h3>
-                <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-ink-secondary">Prioritising, investing in what matters, interruptions, small loops, reflection, rest.</p>
-              </div>
-              <ScoreRing value={72} size={112} label="Example score" />
+            <Cell image={IMG.posts} alt={ALT.posts} title="Post your progress" text="A private feed for wins, thoughts, questions, photos and videos. Share any post to X or your phone’s share sheet — only when you choose." />
+            <Cell image={IMG.stones} alt={ALT.stones} title="A mirror, not a scorecard" text="Tasks per day, day ratings, your urgent/important mix and a 15-week record of the days you logged." />
+            <article className="bg-surface p-6 md:p-8">
+              <h3 className="display text-[30px] leading-[1]">Know your six skills</h3>
+              <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-secondary">An 18-question self-assessment maps them and points to the two worth working on first.</p>
+              <ol className="mt-5 grid grid-cols-1 border-t border-ink sm:grid-cols-2 sm:gap-x-6">
+                {DIMENSIONS.map((d) => (
+                  <li key={d.id} className="border-b border-line py-2 text-[15px] font-semibold">
+                    {d.title}
+                  </li>
+                ))}
+              </ol>
             </article>
             <article className="bg-ink p-6 text-white md:p-8">
-              <p className="tabular text-[12px] font-semibold text-[#ff6a63]">D</p>
-              <h3 className="display mt-2 text-[30px] leading-[1]">{TIPS.length} techniques, picked for you.</h3>
+              <h3 className="display text-[30px] leading-[1]">{TIPS.length} techniques, picked for you.</h3>
               <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-white/80">Discipline and anti-procrastination techniques, each with one small thing to try today. The coach reads your own log and suggests what fits.</p>
-              <figure className="mt-6 border-l-[3px] border-accent pl-4">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/70">Anti-procrastination</p>
-                <p className="mt-1 text-[18px] font-semibold">Start with just five minutes</p>
+              <figure className="mt-6 border-t border-white/30 pt-4">
+                <p className="text-[18px] font-semibold">Start with just five minutes</p>
                 <p className="mt-1 text-[14.5px] leading-relaxed text-white/80">Commit to five minutes on the task you’ve been avoiding, with permission to stop. Once you’re moving, you may well keep going.</p>
               </figure>
             </article>
@@ -196,9 +191,8 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
 
       {/* ------------------------------------------------------------ Statement */}
       <section aria-label="Our promise" className="bg-accent text-white">
-        <div className={cn(WRAP, 'grid gap-8 py-20 md:grid-cols-[1fr_3fr] md:py-28')}>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em]">Our promise</p>
-          <div>
+        <div className={cn(WRAP, 'py-20 md:py-28')}>
+          <div className="max-w-[1000px]">
             <p className="display text-[44px] leading-[0.92] md:text-[80px]">
               The goal isn’t to do more. <span className="text-ink">It’s to feel in control of your time.</span>
             </p>
@@ -210,13 +204,8 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
       {/* ------------------------------------------------------------ FAQ */}
       <section id="faq" aria-labelledby={`${id}-faq`} className={cn(WRAP, 'grid scroll-mt-4 gap-10 py-20 md:grid-cols-[1fr_1.6fr] md:py-28')}>
         <div>
-          <p className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
-            <span className="tabular text-accent">03</span>
-            <span aria-hidden className="h-px w-6 bg-ink" />
-            Questions
-          </p>
-          <h2 id={`${id}-faq`} className="display mt-5 text-[44px] leading-[0.92] md:text-[60px]">
-            Asked <em>&amp; answered.</em>
+          <h2 id={`${id}-faq`} className="display text-[44px] leading-[0.92] md:text-[60px]">
+            Questions people ask
           </h2>
         </div>
         <div className="border-t-[3px] border-ink">
@@ -243,12 +232,12 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
         <div className="grid md:grid-cols-2">
           <div className="flex flex-col justify-center px-5 py-16 sm:px-8 md:py-24 lg:pl-[max(2rem,calc((100vw-1280px)/2+2rem))]">
             <h2 id={`${id}-cta`} className="display text-[52px] leading-[0.88] md:text-[84px]">
-              Tomorrow starts <span className="text-[#ff6a63]">tonight.</span>
+              Start with <span className="text-[#ff6a63]">today.</span>
             </h2>
             <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-white/80">Add your first task in under a minute. Free, private, and yours.</p>
             <div className="mt-8">
               <button type="button" onClick={() => go('today')} className="inline-flex min-h-[54px] items-center gap-2 rounded-[2px] bg-white px-6 text-[16px] font-semibold text-ink hover:bg-accent hover:text-white">
-                {onboarded ? 'Open today' : 'Start your first day'} <ArrowRight size={18} aria-hidden />
+                {onboarded ? 'Open today' : 'Get started'} <ArrowRight size={18} aria-hidden />
               </button>
             </div>
           </div>
@@ -278,50 +267,80 @@ function BigButton({ children, solid, onClick, type = 'button' }: { children: Re
   );
 }
 
-function SectionHead({ n, label, id, children }: { n: string; label: string; id: string; children: ReactNode }) {
+function SectionHead({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div className="grid gap-5 border-t-[3px] border-ink pt-5 md:grid-cols-[1fr_3fr]">
-      <p className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
-        <span className="tabular text-accent">{n}</span>
-        <span aria-hidden className="h-px w-6 bg-ink" />
-        {label}
-      </p>
-      <h2 id={id} className="display max-w-[16ch] text-[44px] leading-[0.92] md:text-[72px]">
+    <div className="border-t-[3px] border-ink pt-5">
+      <h2 id={id} className="display max-w-[18ch] text-[44px] leading-[0.92] md:text-[72px]">
         {children}
       </h2>
     </div>
   );
 }
 
-function Step({ n, image, alt, title, text, chips, position = 'center' }: { n: string; image: string; alt: string; title: string; text: string; chips: string[]; position?: string }) {
+function Step({ n, image, alt, figure, title, text, chips, position = 'center' }: { n: string; image?: string; alt?: string; figure?: ReactNode; title: string; text: string; chips?: string[]; position?: string }) {
   return (
     <li className="grid gap-6 border-t border-ink py-10 md:grid-cols-[1fr_1.4fr_1.6fr] md:gap-10">
       <p className="display text-[72px] leading-[0.8] text-accent md:text-[112px]">{n}</p>
       <div>
         <h3 className="display text-[30px] leading-[1] md:text-[38px]">{title}</h3>
         <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ink-secondary">{text}</p>
-        <ul className="mt-5 flex flex-wrap gap-1.5">
+        {chips && <ul className="mt-5 flex flex-wrap gap-1.5">
           {chips.map((c) => (
-            <li key={c} className="border border-ink px-2.5 py-1 text-[12.5px] font-semibold uppercase tracking-[0.06em]">
+            <li key={c} className="border border-ink px-2.5 py-1 text-[13px] font-semibold">
               {c}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
-      <img src={image} alt={alt} className="aspect-[3/2] w-full bg-surface-muted object-cover" style={{ objectPosition: position }} loading="lazy" />
+      {figure ?? <img src={image} alt={alt} className="aspect-[3/2] w-full bg-surface-muted object-cover" style={{ objectPosition: position }} loading="lazy" />}
     </li>
   );
 }
 
-function Cell({ image, alt, n, title, text }: { image: string; alt: string; n: string; title: string; text: string }) {
+function Cell({ image, alt, title, text }: { image: string; alt: string; title: string; text: string }) {
   return (
     <article className="flex flex-col bg-surface">
       <img src={image} alt={alt} className="aspect-[16/10] w-full object-cover" loading="lazy" />
       <div className="p-6 md:p-8">
-        <p className="tabular text-[12px] font-semibold text-accent">{n}</p>
-        <h3 className="display mt-2 text-[30px] leading-[1]">{title}</h3>
+        <h3 className="display text-[30px] leading-[1]">{title}</h3>
         <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-secondary">{text}</p>
       </div>
     </article>
+  );
+}
+
+/** The product's own rule as a figure: urgent × important, each split by "more than five minutes". */
+function CaseGrid() {
+  const cell = (urgent: boolean, important: boolean, moreThanFive: boolean) => {
+    const r = getTriageRecommendation({ urgent, important, moreThanFive });
+    const hot = urgent && important;
+    return (
+      <div className={cn('flex min-h-[78px] flex-col justify-between p-2.5', hot ? 'bg-accent text-white' : 'bg-surface text-ink')}>
+        <span className={cn('text-[12px] font-semibold', hot ? 'text-white' : 'text-ink-secondary')}>{moreThanFive ? 'Over 5 min' : '5 min or less'}</span>
+        <span className="text-[14px] font-bold leading-tight">{r.action.replace(' — or reserve a buffer if it recurs', ' (or a buffer)')}</span>
+      </div>
+    );
+  };
+  const quad = (urgent: boolean, important: boolean) => (
+    <div className="grid grid-cols-2 gap-px bg-ink">
+      {cell(urgent, important, false)}
+      {cell(urgent, important, true)}
+    </div>
+  );
+  return (
+    <figure aria-label="The eight cases: urgent or not, important or not, five minutes or more">
+      <div className="grid grid-cols-[auto_1fr_1fr] text-[13px] font-semibold">
+        <span />
+        <span className="pb-1.5">Urgent</span>
+        <span className="pb-1.5 pl-2">Not urgent</span>
+        <span className="pr-2 pt-1 [writing-mode:vertical-rl] rotate-180 text-right">Important</span>
+        <div className="border border-ink">{quad(true, true)}</div>
+        <div className="border border-l-0 border-ink">{quad(false, true)}</div>
+        <span className="pr-2 pt-1 [writing-mode:vertical-rl] rotate-180 text-right">Not important</span>
+        <div className="border border-t-0 border-ink">{quad(true, false)}</div>
+        <div className="border border-l-0 border-t-0 border-ink">{quad(false, false)}</div>
+      </div>
+      <figcaption className="mt-2 text-[13px] text-ink-secondary">Every task lands in one of these eight cases. Red is the only one that can’t wait.</figcaption>
+    </figure>
   );
 }

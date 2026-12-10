@@ -1,10 +1,9 @@
-import { Star } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const WORDS = ['', 'Rough', 'Meh', 'Okay', 'Good', 'Great'];
 
 /**
- * 1–5 star rating as an accessible radiogroup. Clicking the current value clears it.
+ * 1–5 rating drawn as filled squares, as an accessible radiogroup. Clicking the current value clears it.
  */
 export function Rating({
   label,
@@ -19,8 +18,7 @@ export function Rating({
   size?: 'sm' | 'md';
   showWord?: boolean;
 }) {
-  const px = size === 'sm' ? 16 : 24;
-  const onKey = (e: React.KeyboardEvent) => {
+    const onKey = (e: React.KeyboardEvent) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
     if (!step) return;
     e.preventDefault();
@@ -44,15 +42,14 @@ export function Rating({
               data-star={n}
               tabIndex={focusable ? 0 : -1}
               onClick={() => onChange(value === n ? null : n)}
-              className={cn('group flex items-center justify-center rounded-lg', size === 'sm' ? 'h-9 w-7' : 'h-11 w-10')}
+              className={cn('group flex items-center justify-center', size === 'sm' ? 'h-9 w-7' : 'h-11 w-11')}
             >
-              <Star
-                size={px}
-                strokeWidth={1.8}
+              <span
                 aria-hidden
                 className={cn(
-                  'transition-[color,fill,transform] duration-150 group-active:scale-90',
-                  on ? 'fill-[#f2b233] text-[#e0a21f]' : 'fill-transparent text-line-strong group-hover:text-[#e0a21f]',
+                  'block border border-ink transition-[background-color,transform] duration-150 group-active:scale-90',
+                  size === 'sm' ? 'h-3.5 w-3.5' : 'h-5 w-5',
+                  on ? 'bg-ink' : 'bg-surface group-hover:bg-surface-muted',
                 )}
               />
             </button>
@@ -64,13 +61,13 @@ export function Rating({
   );
 }
 
-/** Read-only stars for summaries. */
+/** Read-only rating squares for summaries. */
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   const rounded = Math.round(value);
   return (
-    <span className="inline-flex items-center gap-px" role="img" aria-label={`${value.toFixed(1)} of 5`}>
+    <span className="inline-flex items-center gap-[3px]" role="img" aria-label={`${value.toFixed(1)} of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} size={size} strokeWidth={1.8} aria-hidden className={n <= rounded ? 'fill-[#f2b233] text-[#e0a21f]' : 'fill-transparent text-line-strong'} />
+        <span key={n} aria-hidden className={cn('block border border-ink', n <= rounded ? 'bg-ink' : 'bg-transparent')} style={{ width: size - 4, height: size - 4 }} />
       ))}
     </span>
   );

@@ -1,12 +1,11 @@
-import { PageHero, glass } from '@/components/PageHero';
-import { dayImage } from '@/assets/images';
+import { ViewHeader, outline } from '@/components/ViewHeader';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, CornerDownRight, Pencil, Share2, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, CornerDownRight, Pencil, Share2, Trash2 } from 'lucide-react';
 import { BinaryChoice, Button, FieldError, Segmented, TextArea, TextInput } from '@/components/ui';
-import { Rating, Stars } from '@/components/Rating';
+import { Rating } from '@/components/Rating';
 import { useToast } from '@/components/Toast';
 import { cn } from '@/lib/cn';
-import { addDays, formatDayLong, formatDayShort, greeting, type DayKey } from '@/lib/dates';
+import { addDays, formatDayLong, formatDayShort, type DayKey } from '@/lib/dates';
 import { NOTE_MAX, type Energy, type Reflection } from '@/lib/store';
 import { BUCKETS, QUADRANTS, TITLE_MAX, bucketFor, groupByBucket, needsRecurring, quadrantOf, recommendationFor, type Bucket, type Task } from '@/lib/tasks';
 import { getTriageRecommendation } from '@/lib/triage';
@@ -21,12 +20,8 @@ interface Answers {
 }
 const EMPTY: Answers = { urgent: null, important: null, moreThanFive: null, recurring: null };
 
-const TONE: Record<Bucket['tone'], { dot: string; soft: string; text: string }> = {
-  accent: { dot: 'var(--color-accent)', soft: 'var(--color-accent-soft)', text: 'var(--color-accent-strong)' },
-  teal: { dot: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)', text: '#1a3fa8' },
-  amber: { dot: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)', text: '#7a5300' },
-  slate: { dot: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)', text: '#4a4a47' },
-};
+/** Each task is marked with its quadrant's colour, so red only ever means urgent and important. */
+const quadrantColor = (t: Task) => QUADRANTS.find((q) => q.id === quadrantOf(t))!.color;
 
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
@@ -77,41 +72,37 @@ export function TodayView() {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const hero = dayImage();
+  const counts = [open.length ? `${open.length} open` : null, done.length ? `${done.length} done` : null, avgRating ? `rated ${avgRating.toFixed(1)} of 5` : null].filter(Boolean).join(' · ');
   return (
     <div>
-      <PageHero
-        image={hero.src}
-        alt={hero.alt}
-        index="01"
-        eyebrow={`${greeting()}${data.profile.name ? `, ${data.profile.name}` : ''}`}
+      <ViewHeader
         title={label === 'Today' ? 'Your day' : label}
-        subtitle={formatDayLong(day)}
-        aside={
+        subtitle={
+          <>
+            {formatDayLong(day)}
+            {counts && <span className="tabular"> · {counts}</span>}
+          </>
+        }
+        actions={
           <div className="flex items-center gap-1.5" role="group" aria-label="Choose day">
-            <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className={cn('flex h-11 w-11 items-center justify-center rounded-[2px]', glass)}>
+            <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className={cn('flex h-11 w-11 items-center justify-center', outline)}>
               <ChevronLeft size={19} aria-hidden />
             </button>
-            <button type="button" onClick={() => setDay(today)} disabled={day === today} className={cn('min-h-[44px] min-w-[84px] rounded-[2px] px-4 text-[15px] font-semibold disabled:opacity-60', day === today ? glass : 'bg-ink text-white hover:bg-accent')}>
-              Today
-            </button>
-            <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className={cn('flex h-11 w-11 items-center justify-center rounded-[2px]', glass)}>
+            {day !== today && (
+              <button type="button" onClick={() => setDay(today)} className="min-h-[44px] px-4 text-[15px] font-semibold bg-ink text-white hover:bg-accent">
+                Back to today
+              </button>
+            )}
+            <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className={cn('flex h-11 w-11 items-center justify-center', outline)}>
               <ChevronRight size={19} aria-hidden />
             </button>
           </div>
         }
       />
 
-      <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-[520px]">
-        <SummaryTile label="Open" value={String(open.length)} />
-        <SummaryTile label="Done" value={String(done.length)} />
-        <SummaryTile label="Avg rating" value={avgRating ? avgRating.toFixed(1) : '–'} extra={avgRating ? <Stars value={avgRating} size={12} /> : null} />
-      </dl>
-
       {intention && (
-        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-[#c6e3d3] bg-success-soft px-4 py-3 sm:max-w-[760px]">
-          <Sparkles size={18} className="shrink-0 text-success" aria-hidden />
-          <p className="min-w-0 flex-1 text-[14.5px] text-[#16613c]">
+        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-0 border-t border-ink pt-3 sm:max-w-[760px]">
+          <p className="min-w-0 flex-1 text-[15px] text-ink">
             <span className="font-semibold">Your one important thing{day === today ? ' today' : ''}:</span> {intention}
           </p>
           <Button
@@ -129,7 +120,7 @@ export function TodayView() {
       )}
 
       <div className="mt-6 grid items-start gap-6 md:grid-cols-[340px_minmax(0,1fr)] lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
-        <section ref={formRef} aria-labelledby="form-h" className="scroll-mt-20 md:sticky md:top-[84px]">
+        <section ref={formRef} aria-labelledby="form-h" className={cn('scroll-mt-20 md:sticky md:top-[84px]', dayTasks.length > 0 && !editing && 'order-2 md:order-none')}>
           <TaskForm
             key={editing?.id ?? `new-${prefill?.n ?? 0}`}
             editing={editing}
@@ -146,7 +137,7 @@ export function TodayView() {
           />
         </section>
 
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className={cn('flex min-w-0 flex-col gap-6', dayTasks.length > 0 && !editing && 'order-1 md:order-none')}>
           {carried.length > 0 && <CarryOver tasks={carried} today={today} onMove={(t) => moveTo(t, today)} onToggle={toggleDone} onMoveAll={() => {
             const before = carried;
             setTasks((prev) => prev.map((p) => (before.some((c) => c.id === p.id) ? { ...p, date: today } : p)));
@@ -155,7 +146,7 @@ export function TodayView() {
 
           <section aria-labelledby="list-h" className="min-w-0">
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="list-h" className="scroll-mt-20 text-[20px] font-semibold tracking-[-0.01em]">
+              <h2 id="list-h" className="display scroll-mt-20 text-[26px] leading-none">
                 Task log
               </h2>
               <p className="text-[13.5px] text-ink-secondary tabular" aria-live="polite">
@@ -165,10 +156,10 @@ export function TodayView() {
             </div>
 
             {open.length === 0 ? (
-              <div className="rounded-[var(--radius-card)] border border-dashed border-line-strong px-5 py-8 text-center">
+              <div className="border-y border-ink px-1 py-6">
                 <p className="text-[16px] font-semibold text-ink">{done.length ? 'All clear.' : 'Nothing here yet.'}</p>
-                <p className="mx-auto mt-1 max-w-[42ch] text-[14.5px] leading-relaxed text-ink-secondary">
-                  {done.length ? 'Everything logged for this day is done.' : 'Add a task with the form. It lands in the right group automatically.'}
+                <p className="mt-1 max-w-[46ch] text-[14.5px] leading-relaxed text-ink-secondary">
+                  {done.length ? 'Everything logged for this day is done.' : 'Type a task and answer three yes-or-no questions. It lands in the right group by itself.'}
                 </p>
               </div>
             ) : (
@@ -191,8 +182,8 @@ export function TodayView() {
             )}
 
             {done.length > 0 && (
-              <section aria-labelledby="done-h" className="card mt-4 overflow-hidden">
-                <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
+              <section aria-labelledby="done-h" className="mt-6 border-t-2 border-ink">
+                <div className="flex items-baseline justify-between gap-3 border-b border-line py-3">
                   <h3 id="done-h" className="text-[16px] font-semibold text-ink">
                     Done ({done.length})
                   </h3>
@@ -200,12 +191,12 @@ export function TodayView() {
                 </div>
                 <ul>
                   {done.map((t) => (
-                    <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-0 border-b border-line px-4 py-1.5 last:border-b-0">
+                    <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-0 border-b border-line py-1.5 pl-2 last:border-b-0">
                       <DoneToggle task={t} onToggle={toggleDone} />
                       <span className="min-w-0 flex-1 truncate text-[15px] text-ink-secondary line-through decoration-ink-tertiary">{t.title}</span>
                       <div className="ml-auto flex items-center gap-1 max-[399px]:w-full max-[399px]:justify-between max-[399px]:pl-[44px]">
                         <Rating label={`Rate ${t.title}`} value={t.rating} size="sm" onChange={(v) => upsertTask({ ...t, rating: v })} />
-                        <button type="button" onClick={() => remove(t)} aria-label={`Delete ${t.title}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-quiet hover:bg-surface-muted hover:text-danger">
+                        <button type="button" onClick={() => remove(t)} aria-label={`Delete ${t.title}`} className="flex h-11 w-11 items-center justify-center text-ink-quiet hover:bg-surface-muted hover:text-danger">
                           <Trash2 size={17} aria-hidden />
                         </button>
                       </div>
@@ -227,26 +218,14 @@ export function TodayView() {
   );
 }
 
-function SummaryTile({ label, value, extra }: { label: string; value: string; extra?: React.ReactNode }) {
-  return (
-    <div className="card px-3.5 py-3">
-      <dt className="text-[12.5px] font-medium text-ink-secondary">{label}</dt>
-      <dd className="mt-0.5 flex items-center gap-2">
-        <span className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink tabular">{value}</span>
-        {extra}
-      </dd>
-    </div>
-  );
-}
-
 function CarryOver({ tasks, today, onMove, onToggle, onMoveAll }: { tasks: Task[]; today: DayKey; onMove: (t: Task) => void; onToggle: (t: Task) => void; onMoveAll: () => void }) {
   const [open, setOpen] = useState(true);
   return (
-    <section aria-labelledby="carry-h" className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-3 bg-warning-soft px-4 py-2.5">
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[40px] min-w-0 flex-1 items-center gap-2 text-left">
-          <ChevronDown size={18} className={cn('shrink-0 text-[#7a5300] transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
-          <h2 id="carry-h" className="text-[15.5px] font-semibold text-[#6b4a00]">
+    <section aria-labelledby="carry-h" className="border-t-2 border-ink">
+      <div className="flex items-center justify-between gap-3 py-2">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 text-left">
+          <ChevronDown size={18} className={cn('shrink-0 text-ink transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
+          <h2 id="carry-h" className="text-[16px] font-bold text-ink">
             Still open from earlier · {tasks.length}
           </h2>
         </button>
@@ -257,7 +236,7 @@ function CarryOver({ tasks, today, onMove, onToggle, onMoveAll }: { tasks: Task[
       {open && (
         <ul>
           {tasks.map((t) => (
-            <li key={t.id} className="flex items-center gap-3 border-t border-line px-4 py-2">
+            <li key={t.id} className="flex items-center gap-3 border-t border-line py-2 pl-2">
               <DoneToggle task={t} onToggle={onToggle} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold text-ink">{t.title}</span>
@@ -347,9 +326,9 @@ function TaskForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card p-4 md:p-5">
+    <form onSubmit={submit} noValidate className="border-t-2 border-ink bg-surface p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="form-h" className="text-[17px] font-semibold tracking-[-0.01em]">
+        <h2 id="form-h" className="display text-[26px] leading-none">
           {editing ? 'Edit task' : 'New task'}
         </h2>
         {!editing && <span className="text-[13px] text-ink-quiet">for {dayLabel.toLowerCase() === 'today' ? 'today' : dayLabel}</span>}
@@ -388,10 +367,10 @@ function TaskForm({
 
         <div aria-live="polite">
           {preview && complete ? (
-            <div className="anim-fade-up rounded-[4px] bg-accent-soft px-4 py-3">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.07em] text-accent-strong">Case {preview.caseNumber} of 8</p>
-              <p className="mt-0.5 text-[18px] font-semibold tracking-[-0.01em] text-ink">{preview.action}</p>
-              <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">{preview.detail}</p>
+            <div className="anim-fade-up bg-ink px-4 py-3.5 text-white">
+              <p className="display text-[22px] leading-tight">{preview.action}</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-white/80">{preview.detail}</p>
+              <p className="mt-2 text-[12.5px] font-semibold text-white/70 tabular">Case {preview.caseNumber} of the 8 combinations</p>
             </div>
           ) : (
             <p className="text-[14px] text-ink-quiet">{preview ? 'One more question.' : 'Answer the questions to see the recommendation.'}</p>
@@ -422,12 +401,12 @@ function DoneToggle({ task, onToggle }: { task: Task; onToggle: (t: Task) => voi
       aria-checked={task.done}
       aria-label={`${task.done ? 'Mark not done' : 'Mark done'}: ${task.title}`}
       onClick={() => onToggle(task)}
-      className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+      className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center"
     >
       <span
         className={cn(
-          'flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] transition-colors duration-150',
-          task.done ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface hover:border-accent',
+          'flex h-[22px] w-[22px] items-center justify-center border-[1.5px] transition-colors duration-150',
+          task.done ? 'border-ink bg-ink text-white' : 'border-ink bg-surface hover:bg-surface-muted',
         )}
       >
         {task.done && <Check size={14} strokeWidth={3} aria-hidden />}
@@ -457,19 +436,17 @@ function BucketSection({
   onDelete: (t: Task) => void;
   onMove: (t: Task, to: DayKey) => void;
 }) {
-  const tone = TONE[bucket.tone];
   const [openId, setOpenId] = useState<string | null>(null);
   const tomorrow = addDays(day, 1);
   return (
-    <section aria-labelledby={`b-${bucket.id}`} className="card overflow-hidden">
-      <div className="flex items-start gap-3 border-b border-line px-4 py-3" style={{ background: tone.soft }}>
-        <span className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tone.dot }} aria-hidden />
+    <section aria-labelledby={`b-${bucket.id}`} className="border-t-2 border-ink">
+      <div className="flex items-start gap-3 border-b border-line py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 id={`b-${bucket.id}`} className="text-[16px] font-semibold" style={{ color: tone.text }}>
+            <h3 id={`b-${bucket.id}`} className="text-[17px] font-bold tracking-[-0.01em] text-ink">
               {bucket.title}
             </h3>
-            <span className="text-[13px] font-semibold tabular" style={{ color: tone.text }}>
+            <span className="text-[14px] font-semibold text-ink tabular">
               {tasks.length}
             </span>
           </div>
@@ -481,9 +458,10 @@ function BucketSection({
           const r = recommendationFor(t);
           const expanded = openId === t.id;
           return (
-            <li key={t.id} className={cn('border-b border-line last:border-b-0', editingId === t.id && 'bg-accent-soft/40')}>
-              <div className="flex items-center gap-3 px-4 py-2.5">
+            <li key={t.id} className={cn('border-b border-line last:border-b-0', editingId === t.id && 'bg-surface-muted')}>
+              <div className="flex items-center gap-3 py-2.5 pl-2">
                 <DoneToggle task={t} onToggle={onToggle} />
+                <span className="h-2.5 w-2.5 shrink-0" style={{ background: quadrantColor(t) }} aria-hidden />
                 <button type="button" onClick={() => setOpenId(expanded ? null : t.id)} aria-expanded={expanded} className="flex min-h-[44px] min-w-0 flex-1 items-center justify-between gap-3 text-left">
                   <span className="min-w-0">
                     <span className="block truncate text-[15.5px] font-semibold text-ink">{t.title}</span>
@@ -495,7 +473,7 @@ function BucketSection({
                 </button>
               </div>
               {expanded && (
-                <div className="anim-fade-up px-4 pb-3 pl-[60px]">
+                <div className="anim-fade-up pb-3 pl-[70px] pr-2">
                   <p className="text-[14.5px] font-semibold text-ink">{r.action}</p>
                   <p className="mt-0.5 text-[14px] leading-relaxed text-ink-secondary">{r.detail}</p>
                   <div className="mt-2 flex flex-wrap gap-1">
@@ -546,21 +524,28 @@ function ReflectionCard({ day, today, tasks }: { day: DayKey; today: DayKey; tas
   const mix = QUADRANTS.map((q) => ({ ...q, n: tasks.filter((t) => quadrantOf(t) === q.id).length }));
   const total = tasks.length;
 
+  // Closed while the day is still young; it opens itself in the evening, once something is done, or for past days.
+  const [expanded, setExpanded] = useState(() => Boolean(stored) || day < today || new Date().getHours() >= 17 || tasks.some((t) => t.done));
   return (
-    <section aria-labelledby="refl-h" className="card p-4 md:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="refl-h" className="text-[20px] font-semibold tracking-[-0.01em]">
-          Daily reflection
+    <section aria-labelledby="refl-h" className="border-t-2 border-ink pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="refl-h" className="min-w-0 flex-1">
+          <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="flex min-h-[48px] w-full items-center gap-2 text-left">
+            <ChevronDown size={20} className={cn('shrink-0 transition-transform duration-150', !expanded && '-rotate-90')} aria-hidden />
+            <span className="display text-[26px] leading-none">Evening check-in</span>
+          </button>
         </h2>
-        <p className="text-[13px] text-ink-quiet" aria-live="polite">
+        <p className="text-[13px] text-ink-secondary" aria-live="polite">
           {savedAt ? 'Saved' : stored ? 'Saved automatically' : 'Saves as you go'}
         </p>
       </div>
       {!future && (total > 0 || stored) && (
-        <a href={`#/feed?log=${day}`} className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-semibold text-accent hover:underline">
+        <a href={`#/feed?log=${day}`} className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
           <Share2 size={15} aria-hidden /> Post this day’s log
         </a>
       )}
+      {!expanded ? null : (
+      <>
       {future ? (
         <p className="mt-2 text-[14.5px] text-ink-secondary">Come back at the end of this day to reflect on it.</p>
       ) : (
@@ -568,7 +553,7 @@ function ReflectionCard({ day, today, tasks }: { day: DayKey; today: DayKey; tas
           {total > 0 && (
             <div>
               <p className="mb-2 text-[13.5px] font-medium text-ink-secondary">This day’s mix · {total} task{total === 1 ? '' : 's'}</p>
-              <div className="flex h-3 overflow-hidden rounded-full bg-surface-muted" role="img" aria-label={mix.map((m) => `${m.title}: ${m.n}`).join(', ')}>
+              <div className="flex h-3 overflow-hidden bg-surface-muted" role="img" aria-label={mix.map((m) => `${m.title}: ${m.n}`).join(', ')}>
                 {mix.filter((m) => m.n).map((m) => (
                   <span key={m.id} style={{ width: `${(m.n / total) * 100}%`, background: m.color }} />
                 ))}
@@ -576,7 +561,7 @@ function ReflectionCard({ day, today, tasks }: { day: DayKey; today: DayKey; tas
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-secondary">
                 {mix.filter((m) => m.n).map((m) => (
                   <li key={m.id} className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: m.color }} aria-hidden />
+                    <span className="h-2.5 w-2.5" style={{ background: m.color }} aria-hidden />
                     {m.short} {Math.round((m.n / total) * 100)}%
                   </li>
                 ))}
@@ -613,6 +598,8 @@ function ReflectionCard({ day, today, tasks }: { day: DayKey; today: DayKey; tas
             rows={2}
           />
         </div>
+      )}
+      </>
       )}
     </section>
   );

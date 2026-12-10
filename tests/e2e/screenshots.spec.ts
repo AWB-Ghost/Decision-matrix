@@ -41,11 +41,9 @@ test.describe('mobile', () => {
       await shot(page, `mobile-${r}-390`, true);
     }
   });
-  test('intro and welcome', async ({ page }) => {
+  test('first visit', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(500);
-    await shot(page, 'mobile-splash-390');
-    await page.waitForTimeout(1800);
     await shot(page, 'mobile-welcome-390', true);
   });
 });

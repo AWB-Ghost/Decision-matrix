@@ -1,5 +1,4 @@
-import { PageHero, glass } from '@/components/PageHero';
-import { ALT, IMG } from '@/assets/images';
+import { ViewHeader, outline } from '@/components/ViewHeader';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -22,17 +21,17 @@ export function AssessView() {
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <>
-      <PageHero image={IMG.trail} alt={ALT.trail} position="center 40%" index="04" eyebrow="Self-assessment" title="How do you handle your time?" />
+      <ViewHeader title="How do you handle your time?" subtitle="A self-assessment of six time skills." />
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="max-w-[58ch] text-[16px] leading-relaxed text-ink-secondary">
             18 multiple-choice questions, about three minutes. You’ll get a map of six skills, your strongest one, and a short plan for the two areas where you can grow most. Retake it every few weeks
             to see your progress.
           </p>
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-x-6 sm:grid-cols-2">
             {DIMENSIONS.map((d) => (
-              <li key={d.id} className="card p-3.5">
-                <p className="text-[15px] font-semibold text-ink">{d.title}</p>
+              <li key={d.id} className="border-t border-ink py-3">
+                <p className="text-[15px] font-bold text-ink">{d.title}</p>
                 <p className="mt-0.5 text-[13.5px] leading-snug text-ink-secondary">{d.blurb}</p>
               </li>
             ))}
@@ -40,10 +39,10 @@ function Intro({ onStart }: { onStart: () => void }) {
           <Button variant="primary" size="lg" className="mt-6 min-w-[220px]" onClick={onStart}>
             Start the assessment <ArrowRight size={18} aria-hidden />
           </Button>
-          <p className="mt-3 text-[13px] text-ink-quiet">Answer for how things usually are, not how you’d like them to be. Your answers stay in this browser.</p>
+          <p className="mt-3 text-[13.5px] text-ink-secondary">Answer for how things usually are, not how you’d like them to be. Your answers stay in this browser.</p>
         </div>
-        <div className="card p-5">
-          <h2 className="text-[17px] font-semibold">How you’ll improve</h2>
+        <div className="border-t-2 border-ink pt-3">
+          <h2 className="text-[17px] font-bold">How you’ll improve</h2>
           <p className="mt-1 text-[14px] text-ink-secondary">The assessment is the first step of a loop you repeat.</p>
           <ImprovementLoop active="assess" className="mt-3" />
         </div>
@@ -111,21 +110,21 @@ function Quiz({ onExit }: { onExit: () => void }) {
   return (
     <div className="mx-auto max-w-[680px]">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={onExit} className="min-h-[44px] rounded-lg px-1 text-[14.5px] font-semibold text-ink-secondary hover:text-ink">
+        <button type="button" onClick={onExit} className="min-h-[44px] px-1 text-[14.5px] font-semibold text-ink-secondary underline-offset-4 hover:text-ink hover:underline">
           Cancel
         </button>
         <p className="text-[13.5px] font-medium text-ink-secondary tabular" aria-live="polite">
           Question {i + 1} of {QUESTIONS.length}
         </p>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={QUESTIONS.length} aria-valuenow={answered}>
-        <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${(answered / QUESTIONS.length) * 100}%` }} />
+      <div className="mt-2 h-1 overflow-hidden bg-surface-muted" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={QUESTIONS.length} aria-valuenow={answered}>
+        <div className="h-full bg-ink transition-[width] duration-300" style={{ width: `${(answered / QUESTIONS.length) * 100}%` }} />
       </div>
       <div key={q.id} className="anim-fade-up mt-8">
-        <p className="eyebrow">{dim.title}</p>
-        <h1 ref={headRef} tabIndex={-1} id="q-text" className="mt-2 text-[22px] font-semibold leading-snug tracking-[-0.015em] text-ink outline-none md:text-[26px]">
+        <h1 ref={headRef} tabIndex={-1} id="q-text" className="display text-[28px] leading-[1.05] text-ink outline-none md:text-[36px]">
           {q.text}
         </h1>
+        <p className="mt-2 text-[14px] text-ink-secondary">About {dim.title.toLowerCase()}</p>
         <div role="radiogroup" aria-labelledby="q-text" onKeyDown={onKey} className="mt-6 flex flex-col gap-2.5">
           {q.options.map((o, idx) => {
             const on = chosen === idx;
@@ -139,14 +138,14 @@ function Quiz({ onExit }: { onExit: () => void }) {
                 tabIndex={chosen === undefined ? (idx === 0 ? 0 : -1) : on ? 0 : -1}
                 onClick={() => choose(idx)}
                 className={cn(
-                  'flex min-h-[58px] items-center gap-3.5 rounded-[4px] border bg-surface px-4 py-3 text-left text-[15.5px] font-medium transition-[border-color,background-color,box-shadow] duration-150',
-                  on ? 'border-accent bg-accent-soft text-ink shadow-[0_0_0_1px_var(--color-accent)]' : 'border-line text-ink hover:border-line-strong hover:bg-surface-muted',
+                  'flex min-h-[58px] items-center gap-3.5 border bg-surface px-4 py-3 text-left text-[15.5px] font-medium transition-[border-color,background-color,box-shadow] duration-150',
+                  on ? 'border-ink text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]' : 'border-line text-ink hover:border-ink',
                 )}
               >
                 <span
                   className={cn(
-                    'flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12.5px] font-bold',
-                    on ? 'border-accent bg-accent text-white' : 'border-line-strong text-ink-secondary',
+                    'flex h-[26px] w-[26px] shrink-0 items-center justify-center border-[1.5px] text-[13px] font-bold',
+                    on ? 'border-ink bg-ink text-white' : 'border-ink text-ink',
                   )}
                 >
                   {on ? <Check size={14} strokeWidth={3} aria-hidden /> : String.fromCharCode(65 + idx)}
@@ -189,34 +188,27 @@ function Results({ onRetake }: { onRetake: () => void }) {
   );
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageHero
-          className="w-full"
-          image={IMG.trail}
-          alt={ALT.trail}
-          position="center 40%"
-          index="04"
-          eyebrow={`Self-assessment · ${formatDayShort(latest.takenAt.slice(0, 10), today)}`}
-          title="Your time skills"
-          aside={
-            <button type="button" onClick={onRetake} className={cn('inline-flex min-h-[44px] items-center gap-2 rounded-[2px] px-5 text-[15px] font-semibold', glass)}>
-              <RotateCcw size={16} aria-hidden /> Retake
-            </button>
-          }
-        />
-      </div>
+      <ViewHeader
+        title="Your time skills"
+        subtitle={`Self-assessment taken ${formatDayShort(latest.takenAt.slice(0, 10), today).toLowerCase()}.`}
+        actions={
+          <button type="button" onClick={onRetake} className={cn('inline-flex min-h-[44px] items-center gap-2 rounded-[2px] px-5 text-[15px] font-semibold', outline)}>
+            <RotateCcw size={16} aria-hidden /> Retake
+          </button>
+        }
+      />
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-        <section className="card p-5" aria-label="Skill map">
+      <div className="mt-8 grid gap-x-10 gap-y-10 lg:grid-cols-[1fr_1.1fr]">
+        <section className="border-t-2 border-ink pt-4" aria-label="Skill map">
           <div className="flex items-center gap-4">
             <ScoreRing value={latest.overall} size={104} label="Overall score" />
             <div>
-              <p className="text-[13px] font-medium text-ink-secondary">Overall</p>
-              <p className="text-[22px] font-semibold tracking-[-0.02em] text-ink">{level.label}</p>
+              <p className="text-[13.5px] font-semibold text-ink-secondary">Overall</p>
+              <p className="display text-[28px] leading-none text-ink">{level.label}</p>
               <p className="text-[14px] text-ink-secondary">{level.note}</p>
               {prev && (
-                <p className={cn('mt-1 text-[13.5px] font-semibold tabular', latest.overall >= prev.overall ? 'text-success-ink' : 'text-warning')}>
-                  {latest.overall - prev.overall >= 0 ? '▲ +' : '▼ '}
+                <p className="mt-1 text-[13.5px] font-semibold text-ink tabular">
+                  {latest.overall - prev.overall >= 0 ? '+' : ''}
                   {latest.overall - prev.overall} since {formatDayShort(prev.takenAt.slice(0, 10), today).toLowerCase()}
                 </p>
               )}
@@ -231,7 +223,7 @@ function Results({ onRetake }: { onRetake: () => void }) {
           {prev && (
             <p className="flex items-center justify-center gap-4 text-[12.5px] text-ink-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-0.5 w-5 bg-accent" aria-hidden /> Now
+                <span className="h-0.5 w-5 bg-ink" aria-hidden /> Now
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-0 w-5 border-t-2 border-dashed border-ink-tertiary" aria-hidden /> Last time
@@ -240,8 +232,8 @@ function Results({ onRetake }: { onRetake: () => void }) {
           )}
         </section>
 
-        <section className="card p-5" aria-labelledby="skills-h">
-          <h2 id="skills-h" className="text-[17px] font-semibold">
+        <section className="border-t-2 border-ink pt-4" aria-labelledby="skills-h">
+          <h2 id="skills-h" className="text-[17px] font-bold">
             Six skills
           </h2>
           <ul className="mt-4 flex flex-col gap-4">
@@ -253,16 +245,16 @@ function Results({ onRetake }: { onRetake: () => void }) {
                   <div className="mb-1.5 flex items-baseline justify-between gap-3">
                     <span className="text-[15px] font-semibold text-ink">
                       {d.title}
-                      {d.id === best.id && <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 text-[11.5px] font-semibold text-success-ink">Strongest</span>}
-                      {focus.some((f) => f.id === d.id) && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-semibold text-accent-strong">Focus</span>}
+                      {d.id === best.id && <span className="ml-2 text-[13px] font-semibold text-ink-secondary">· strongest</span>}
+                      {focus.some((f) => f.id === d.id) && <span className="ml-2 text-[13px] font-semibold text-accent-strong">· focus</span>}
                     </span>
                     <span className="shrink-0 text-[14px] font-semibold text-ink tabular">
                       {v}
-                      {delta !== null && delta !== 0 && <span className={cn('ml-1.5 text-[12px]', delta > 0 ? 'text-success-ink' : 'text-warning')}>{delta > 0 ? `+${delta}` : delta}</span>}
+                      {delta !== null && delta !== 0 && <span className="ml-1.5 text-[13px] text-ink-secondary">{delta > 0 ? `+${delta}` : delta}</span>}
                     </span>
                   </div>
                   <ScoreBar value={v} previous={prev?.scores[d.id]} />
-                  <p className="mt-1 text-[12.5px] text-ink-quiet">{levelFor(v).label}</p>
+                  <p className="mt-1 text-[13px] text-ink-secondary">{levelFor(v).label}</p>
                 </li>
               );
             })}
@@ -270,30 +262,31 @@ function Results({ onRetake }: { onRetake: () => void }) {
         </section>
       </div>
 
-      <section className="mt-8" aria-labelledby="plan-h">
-        <h2 id="plan-h" className="text-[22px] font-semibold tracking-[-0.02em]">
+      <section className="mt-12" aria-labelledby="plan-h">
+        <h2 id="plan-h" className="display text-[32px] leading-none">
           Your growth plan
         </h2>
         <p className="mt-1 max-w-[62ch] text-[15px] text-ink-secondary">
           Start with your two lowest skills. Pick one practice, try it for ten days, log as you go — then retake the assessment and compare.
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {focus.map((d, n) => (
-            <article key={d.id} className="card p-5">
-              <p className="eyebrow">Focus {n + 1}</p>
-              <h3 className="mt-1 text-[18px] font-semibold text-ink">{d.title}</h3>
+            <article key={d.id} className="border-t-2 border-ink pt-4">
+              <h3 className="display text-[24px] leading-tight text-ink">
+                <span className="text-accent tabular">{n + 1}.</span> {d.title}
+              </h3>
               <p className="mt-1 text-[14px] text-ink-secondary">{d.blurb}</p>
               <ol className="mt-4 flex flex-col gap-3">
                 {d.practices.map((p, k) => (
                   <li key={p.title} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[12.5px] font-bold text-accent-strong" aria-hidden>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-ink text-[13px] font-bold text-ink" aria-hidden>
                       {k + 1}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[15px] font-semibold text-ink">{p.title}</span>
                       <span className="block text-[14px] leading-relaxed text-ink-secondary">{p.detail}</span>
                       {p.link && (
-                        <a href={`#/${p.link}`} className="mt-1 inline-flex min-h-[32px] items-center gap-1 text-[13.5px] font-semibold text-accent hover:underline">
+                        <a href={`#/${p.link}`} className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-[14px] font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
                           Open {p.link === 'today' ? 'Today' : p.link === 'dashboard' ? 'Dashboard' : 'Guide'} <ArrowRight size={14} aria-hidden />
                         </a>
                       )}
@@ -306,8 +299,8 @@ function Results({ onRetake }: { onRetake: () => void }) {
         </div>
         {tips.length > 0 && (
           <>
-            <h3 className="mt-8 text-[17px] font-semibold">Techniques to try</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <h3 className="mt-10 text-[17px] font-bold">Techniques to try</h3>
+            <div className="mt-3 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {tips.map((t) => (
                 <TipCard key={t.id} tip={t} />
               ))}
@@ -316,16 +309,16 @@ function Results({ onRetake }: { onRetake: () => void }) {
         )}
       </section>
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <section className="card p-5" aria-labelledby="loop-h">
-          <h2 id="loop-h" className="text-[17px] font-semibold">
+      <div className="mt-12 grid gap-x-10 gap-y-10 lg:grid-cols-[1fr_1fr]">
+        <section className="border-t-2 border-ink pt-4" aria-labelledby="loop-h">
+          <h2 id="loop-h" className="text-[17px] font-bold">
             Your improvement loop
           </h2>
           <p className="mt-1 text-[14px] text-ink-secondary">You’ve assessed. Next: plan one practice, then log and reflect each day.</p>
           <ImprovementLoop active="plan" className="mt-3" />
         </section>
-        <section className="card p-5" aria-labelledby="hist-h">
-          <h2 id="hist-h" className="text-[17px] font-semibold">
+        <section className="border-t-2 border-ink pt-4" aria-labelledby="hist-h">
+          <h2 id="hist-h" className="text-[17px] font-bold">
             History
           </h2>
           <ul className="mt-3 divide-y divide-line">
@@ -340,7 +333,7 @@ function Results({ onRetake }: { onRetake: () => void }) {
                   <span className="w-[64px] shrink-0 text-right text-[14px] font-semibold text-ink tabular">
                     {a.overall}
                     {before && (
-                      <span className={cn('ml-1 text-[12px]', a.overall >= before.overall ? 'text-success-ink' : 'text-warning')}>
+                      <span className="ml-1 text-[13px] text-ink-secondary">
                         {a.overall - before.overall >= 0 ? `+${a.overall - before.overall}` : a.overall - before.overall}
                       </span>
                     )}
@@ -359,7 +352,7 @@ function Results({ onRetake }: { onRetake: () => void }) {
                         },
                       });
                     }}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-quiet hover:bg-surface-muted hover:text-danger"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-quiet hover:bg-surface-muted hover:text-danger"
                   >
                     <Trash2 size={16} aria-hidden />
                   </button>

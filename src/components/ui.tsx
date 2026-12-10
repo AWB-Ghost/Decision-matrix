@@ -14,12 +14,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
           'inline-flex items-center justify-center gap-2 rounded-[2px] font-semibold select-none transition-[background-color,border-color,color,opacity] duration-150 disabled:opacity-45',
           size === 'lg' && 'min-h-[52px] px-6 text-[16px]',
           size === 'md' && 'min-h-[44px] px-5 text-[15px]',
-          size === 'sm' && 'min-h-[36px] px-3 text-[14px]',
+          size === 'sm' && 'min-h-[44px] px-3 text-[14px]',
           variant === 'primary' && 'bg-ink text-white hover:bg-accent active:bg-accent',
           variant === 'secondary' && 'bg-surface text-ink border border-ink hover:bg-ink hover:text-white active:bg-ink active:text-white',
-          variant === 'ghost' && 'text-accent hover:bg-accent-soft active:bg-accent-soft',
+          variant === 'ghost' && 'text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent',
           variant === 'quiet' && 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
-          variant === 'danger' && 'text-danger hover:bg-danger-soft active:bg-danger-soft',
+          variant === 'danger' && 'text-danger underline-offset-4 hover:underline',
           block && 'w-full',
           className,
         )}
@@ -41,7 +41,7 @@ export function CardHeader({ title, description, action, id }: { title: ReactNod
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="display text-[20px] leading-tight text-ink">
+        <h2 id={id} className="text-[17px] font-bold leading-tight tracking-[-0.01em] text-ink">
           {title}
         </h2>
         {description && <p className="mt-0.5 text-[14px] text-ink-secondary">{description}</p>}
@@ -98,7 +98,7 @@ export function BinaryChoice({
         aria-describedby={describedBy}
         data-name={name}
         onKeyDown={onKey}
-        className="grid grid-cols-2 gap-1 rounded-[4px] bg-surface-muted p-1"
+        className="grid grid-cols-2 border border-ink"
       >
         {options.map(([v, text]) => {
           const selected = value === v;
@@ -113,11 +113,9 @@ export function BinaryChoice({
               tabIndex={focusable ? 0 : -1}
               onClick={() => onChange(v)}
               className={cn(
-                'rounded-[4px] font-semibold transition-[background-color,color,box-shadow] duration-150',
+                'font-semibold transition-[background-color,color] duration-150 first:border-r first:border-ink',
                 size === 'lg' ? 'min-h-[52px] text-[16px]' : 'min-h-[44px] text-[15px]',
-                selected
-                  ? 'bg-surface text-accent shadow-[0_1px_3px_rgba(20,30,50,0.12),0_0_0_1px_var(--color-accent)]'
-                  : 'text-ink-secondary hover:text-ink',
+                selected ? 'bg-ink text-white' : 'bg-surface text-ink-secondary hover:bg-surface-muted hover:text-ink',
               )}
             >
               {text}
@@ -143,7 +141,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-[4px] bg-surface-muted p-0.5', className)}>
+    <div role="radiogroup" aria-label={label} className={cn('inline-flex border border-ink', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -152,8 +150,8 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'min-h-[36px] rounded-[4px] px-3 text-[13px] font-semibold transition-colors duration-150',
-            value === o.value ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(20,30,50,0.1)]' : 'text-ink-secondary hover:text-ink',
+            'min-h-[44px] px-3.5 text-[13.5px] font-semibold transition-colors duration-150 [&+&]:border-l [&+&]:border-ink',
+            value === o.value ? 'bg-ink text-white' : 'bg-surface text-ink-secondary hover:bg-surface-muted hover:text-ink',
           )}
         >
           {o.label}
@@ -172,7 +170,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        'block min-h-[48px] w-full rounded-[4px] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-tertiary transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
+        'block min-h-[48px] w-full rounded-[2px] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-quiet transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-ink focus:shadow-[inset_0_0_0_1px_var(--color-ink)]',
         invalid ? 'border-danger' : 'border-line-strong',
         className,
       )}
@@ -190,7 +188,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        'block min-h-[88px] w-full resize-y rounded-[4px] border bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-tertiary focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
+        'block min-h-[88px] w-full resize-y rounded-[2px] border bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-quiet focus:outline-none focus:border-ink focus:shadow-[inset_0_0_0_1px_var(--color-ink)]',
         invalid ? 'border-danger' : 'border-line-strong',
         className,
       )}
@@ -225,8 +223,8 @@ export function Chip({ selected, children, className, ...rest }: ButtonHTMLAttri
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex min-h-[36px] items-center rounded-full border px-3.5 text-[14px] font-medium transition-colors duration-150',
-        selected ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface text-ink hover:bg-surface-muted',
+        'inline-flex min-h-[44px] items-center border px-3.5 text-[14px] font-semibold transition-colors duration-150',
+        selected ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink',
         className,
       )}
       {...rest}
@@ -237,19 +235,19 @@ export function Chip({ selected, children, className, ...rest }: ButtonHTMLAttri
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-lg bg-surface-muted', className)} />;
+  return <div aria-hidden className={cn('animate-pulse bg-surface-muted', className)} />;
 }
 
 export function Notice({ tone = 'neutral', icon, children, action }: { tone?: 'neutral' | 'warning' | 'accent' | 'danger' | 'success'; icon?: ReactNode; children: ReactNode; action?: ReactNode }) {
   return (
     <div
       className={cn(
-        'flex items-start gap-3 rounded-[4px] border px-4 py-3 text-[14px]',
-        tone === 'neutral' && 'border-line bg-surface text-ink-secondary',
-        tone === 'warning' && 'border-[#ecdcb0] bg-warning-soft text-[#6b4a00]',
-        tone === 'accent' && 'border-[#f6c9c5] bg-accent-soft text-[#a81d17]',
-        tone === 'danger' && 'border-[#f1cfcf] bg-danger-soft text-[#8e2a2c]',
-        tone === 'success' && 'border-[#c6e3d3] bg-success-soft text-[#16613c]',
+        'flex items-start gap-3 border-t-2 bg-surface px-4 py-3 text-[14px] text-ink',
+        tone === 'neutral' && 'border-line-strong',
+        tone === 'warning' && 'border-warning',
+        tone === 'accent' && 'border-accent',
+        tone === 'danger' && 'border-danger',
+        tone === 'success' && 'border-success',
       )}
     >
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}

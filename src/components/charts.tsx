@@ -22,6 +22,7 @@ export function RadarChart({
 }) {
   const W = 400;
   const H = 360;
+  const PAD = 56;
   const cx = W / 2;
   const cy = H / 2 + 4;
   const R = 118;
@@ -31,7 +32,7 @@ export function RadarChart({
   const poly = (vals: number[]) => vals.map((v, i) => pt(i, Math.max(v, 3)).join(',')).join(' ');
   const titleId = useId();
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: size }} className={cn('mx-auto block h-auto', className)} role="img" aria-labelledby={titleId}>
+    <svg viewBox={`${-PAD} 0 ${W + PAD * 2} ${H}`} width="100%" style={{ maxWidth: size + 80 }} className={cn('mx-auto block h-auto', className)} role="img" aria-labelledby={titleId}>
       <title id={titleId}>{axes.map((a, i) => `${a}: ${values[i]}`).join(', ')}</title>
       {[25, 50, 75, 100].map((r) => (
         <polygon key={r} points={poly(axes.map(() => r))} fill={r === 100 ? 'var(--color-surface)' : 'none'} stroke="var(--color-line)" strokeWidth={1} />
@@ -41,10 +42,10 @@ export function RadarChart({
         return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="var(--color-line)" strokeWidth={1} />;
       })}
       {compare && <polygon points={poly(compare)} fill="none" stroke="var(--color-ink-tertiary)" strokeWidth={1.75} strokeDasharray="5 4" />}
-      <polygon points={poly(values)} fill="var(--color-accent)" fillOpacity={0.16} stroke="var(--color-accent)" strokeWidth={2.25} strokeLinejoin="round" className="radar-shape" />
+      <polygon points={poly(values)} fill="var(--color-ink)" fillOpacity={0.1} stroke="var(--color-ink)" strokeWidth={2.25} strokeLinejoin="round" className="radar-shape" />
       {values.map((v, i) => {
         const [x, y] = pt(i, Math.max(v, 3));
-        return <circle key={i} cx={x} cy={y} r={4.5} fill="var(--color-surface)" stroke="var(--color-accent)" strokeWidth={2.25} />;
+        return <circle key={i} cx={x} cy={y} r={4.5} fill="var(--color-surface)" stroke="var(--color-ink)" strokeWidth={2.25} />;
       })}
       {axes.map((a, i) => {
         const [x, y] = pt(i, 128);
@@ -76,22 +77,22 @@ export function DailyBars({ points, today }: { points: DayPoint[]; today: DayKey
       <div className="relative h-[150px]">
         <div aria-hidden className="absolute inset-x-0 top-0 border-t border-dashed border-line" />
         <div aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
-        <span aria-hidden className="absolute -top-2 right-0 bg-surface pl-1 text-[11px] text-ink-quiet tabular">{max}</span>
+        <span aria-hidden className="absolute -top-2 right-0 bg-surface pl-1 text-[12px] text-ink-quiet tabular">{max}</span>
         <ol className={cn('absolute inset-0 flex items-end', dense ? 'gap-px' : 'gap-[3px] sm:gap-1.5')} aria-label="Tasks per day">
           {points.map((p) => {
             const label = `${formatDayShort(p.day, today)}: ${p.done} of ${p.total} done`;
             return (
               <li key={p.day} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" title={label} aria-label={label}>
-                <div className="relative w-full overflow-hidden rounded-t-[4px] bg-accent-soft transition-[height] duration-300" style={{ height: `${(p.total / max) * 100}%` }}>
-                  <div className="absolute inset-x-0 bottom-0 rounded-t-[4px] bg-accent" style={{ height: p.total ? `${(p.done / p.total) * 100}%` : 0 }} />
+                <div className="relative w-full overflow-hidden bg-surface-muted shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-[height] duration-300" style={{ height: `${(p.total / max) * 100}%` }}>
+                  <div className="absolute inset-x-0 bottom-0 bg-ink" style={{ height: p.total ? `${(p.done / p.total) * 100}%` : 0 }} />
                 </div>
-                {p.day === today && <span aria-hidden className="absolute -bottom-[7px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
+                {p.day === today && <span aria-hidden className="absolute -bottom-[7px] left-1/2 h-1 w-1 -translate-x-1/2 bg-accent" />}
               </li>
             );
           })}
         </ol>
       </div>
-      <div aria-hidden className="mt-3 flex text-[11px] text-ink-quiet tabular">
+      <div aria-hidden className="mt-3 flex text-[12px] text-ink-quiet tabular">
         {points.map((p, i) => (
           <span key={p.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">
             {points.length <= 7 ? weekdayInitial(p.day) : (points.length - 1 - i) % labelEvery === 0 ? parseDayKey(p.day).getDate() : ''}
@@ -99,8 +100,8 @@ export function DailyBars({ points, today }: { points: DayPoint[]; today: DayKey
         ))}
       </div>
       <figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-secondary">
-        <Legend color="var(--color-accent)">Done</Legend>
-        <Legend color="var(--color-accent-soft)" border>
+        <Legend color="var(--color-ink)">Done</Legend>
+        <Legend color="var(--color-surface-muted)" border>
           Still open
         </Legend>
       </figcaption>
@@ -111,7 +112,7 @@ export function DailyBars({ points, today }: { points: DayPoint[]; today: DayKey
 export function Legend({ color, border, children }: { color: string; border?: boolean; children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={cn('h-2.5 w-2.5 rounded-[3px]', border && 'border border-[#f0b0ab]')} style={{ background: color }} aria-hidden />
+      <span className={cn('h-2.5 w-2.5', border && 'border border-line-strong')} style={{ background: color }} aria-hidden />
       {children}
     </span>
   );
@@ -137,7 +138,7 @@ export function RatingLine({ points, today }: { points: DayPoint[]; today: DayKe
   return (
     <figure>
       <div className="flex gap-2">
-        <div aria-hidden className="flex h-[130px] flex-col justify-between py-0 text-[11px] leading-none text-ink-quiet tabular">
+        <div aria-hidden className="flex h-[130px] flex-col justify-between py-0 text-[12px] leading-none text-ink-quiet tabular">
           <span>5</span>
           <span>3</span>
           <span>1</span>
@@ -157,7 +158,7 @@ export function RatingLine({ points, today }: { points: DayPoint[]; today: DayKe
             {rated.map(({ p, i }) => (
               <li
                 key={p.day}
-                className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-q-imp bg-surface"
+                className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border-2 border-q-imp bg-surface"
                 style={{ left: `${x(i)}%`, top: `${y(p.dayRating!)}%` }}
                 title={`${formatDayShort(p.day, today)}: ${p.dayRating} of 5`}
                 aria-label={`${formatDayShort(p.day, today)}: rated ${p.dayRating} of 5`}
@@ -181,11 +182,11 @@ export function Heatmap({ points, today }: { points: DayPoint[]; today: DayKey }
   const weeks: Array<Array<DayPoint | null>> = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   const level = (p: DayPoint) => (!p.logged ? 0 : p.done === 0 ? 1 : p.done <= 2 ? 2 : p.done <= 5 ? 3 : 4);
-  const shades = ['var(--color-surface-muted)', '#f6d4d1', '#ec958f', '#df5a52', '#d42a24'];
+  const shades = ['var(--color-surface-muted)', '#d6d6d1', '#9a9a95', '#55554f', '#0a0a0a'];
   return (
     <figure>
       <div className="flex gap-1.5">
-        <div aria-hidden className="grid grid-rows-7 gap-[3px] text-[10.5px] leading-none text-ink-quiet">
+        <div aria-hidden className="grid grid-rows-7 gap-[3px] text-[12px] leading-none text-ink-quiet">
           {['M', '', 'W', '', 'F', '', 'S'].map((d, i) => (
             <span key={i} className="flex h-full items-center">
               {d}
@@ -203,7 +204,7 @@ export function Heatmap({ points, today }: { points: DayPoint[]; today: DayKey }
                   return (
                     <li
                       key={di}
-                      className={cn('aspect-square w-full rounded-[4px]', p.day === today && 'ring-2 ring-ink/70 ring-offset-1')}
+                      className={cn('aspect-square w-full', p.day === today && 'ring-2 ring-ink/70 ring-offset-1')}
                       style={{ background: shades[level(p)] }}
                       title={label}
                       aria-label={label}
@@ -218,7 +219,7 @@ export function Heatmap({ points, today }: { points: DayPoint[]; today: DayKey }
       <figcaption className="mt-3 flex items-center justify-end gap-1.5 text-[12px] text-ink-quiet">
         Less
         {shades.map((s) => (
-          <span key={s} aria-hidden className="h-3 w-3 rounded-[3px]" style={{ background: s }} />
+          <span key={s} aria-hidden className="h-3 w-3" style={{ background: s }} />
         ))}
         More done
       </figcaption>
@@ -236,15 +237,15 @@ export function QuadrantMatrix({ counts }: { counts: Record<QuadrantId, number> 
     const c = counts[id];
     const pct = total ? Math.round((c / total) * 100) : 0;
     return (
-      <div className="relative flex min-h-[104px] flex-col justify-between overflow-hidden rounded-[4px] p-3" style={{ background: q[id].soft }}>
-        <div aria-hidden className="absolute inset-x-0 bottom-0 transition-[height] duration-500" style={{ height: `${(c / max) * 62}%`, background: q[id].color, opacity: 0.16 }} />
-        <p className="relative flex items-center gap-1.5 text-[12.5px] font-semibold leading-tight text-ink">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: q[id].color }} />
+      <div className="relative flex min-h-[104px] flex-col justify-between overflow-hidden bg-surface p-3 shadow-[inset_0_0_0_1px_var(--color-line)]">
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 transition-[width] duration-500" style={{ width: `${(c / max) * 100}%`, background: q[id].color }} />
+        <p className="relative flex items-center gap-1.5 text-[13px] font-semibold leading-tight text-ink">
+          <span aria-hidden className="h-2 w-2 shrink-0" style={{ background: q[id].color }} />
           {q[id].title}
         </p>
         <p className="relative mt-2 flex items-baseline gap-1.5">
-          <span className="text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink tabular">{pct}%</span>
-          <span className="text-[12.5px] text-ink-secondary tabular">
+          <span className="display text-[30px] leading-none text-ink tabular">{pct}%</span>
+          <span className="text-[13px] text-ink-secondary tabular">
             {c} task{c === 1 ? '' : 's'}
           </span>
         </p>
@@ -255,12 +256,12 @@ export function QuadrantMatrix({ counts }: { counts: Record<QuadrantId, number> 
     <figure aria-label={`Urgent and important mix: ${QUADRANTS.map((x) => `${x.title} ${counts[x.id]}`).join(', ')}`}>
       <div className="grid grid-cols-[18px_1fr_1fr] grid-rows-[auto_1fr_1fr] gap-1.5">
         <span />
-        <span className="text-center text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-quiet">Urgent</span>
-        <span className="text-center text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-quiet">Not urgent</span>
-        <span className="flex items-center justify-center text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-quiet [writing-mode:vertical-rl] rotate-180">Important</span>
+        <span className="text-center text-[12px] font-semibold text-ink-quiet">Urgent</span>
+        <span className="text-center text-[12px] font-semibold text-ink-quiet">Not urgent</span>
+        <span className="flex items-center justify-center text-[12px] font-semibold text-ink-quiet [writing-mode:vertical-rl] rotate-180">Important</span>
         <Cell id="both" />
         <Cell id="important" />
-        <span className="flex items-center justify-center text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-quiet [writing-mode:vertical-rl] rotate-180">Not important</span>
+        <span className="flex items-center justify-center text-[12px] font-semibold text-ink-quiet [writing-mode:vertical-rl] rotate-180">Not important</span>
         <Cell id="urgent" />
         <Cell id="neither" />
       </div>
@@ -318,11 +319,11 @@ export function ImprovementLoop({ active, className }: { active?: LoopStep; clas
         const on = s.id === active;
         return (
           <g key={s.id}>
-            <circle cx={x} cy={y} r={34} fill={on ? 'var(--color-accent)' : 'var(--color-surface)'} stroke={on ? 'var(--color-accent)' : 'var(--color-line-strong)'} strokeWidth={1.5} />
+            <circle cx={x} cy={y} r={34} fill={on ? 'var(--color-ink)' : 'var(--color-surface)'} stroke={on ? 'var(--color-ink)' : 'var(--color-line-strong)'} strokeWidth={1.5} />
             <text x={x} y={y - 2} textAnchor="middle" fontSize={14.5} fontWeight={700} fill={on ? '#fff' : 'var(--color-ink)'}>
               {s.title}
             </text>
-            <text x={x} y={y + 15} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={on ? '#fbe0de' : 'var(--color-ink-tertiary)'}>
+            <text x={x} y={y + 15} textAnchor="middle" fontSize={12} fontWeight={600} fill={on ? 'rgba(255,255,255,0.75)' : 'var(--color-ink-quiet)'}>
               {i + 1}
             </text>
           </g>
@@ -345,9 +346,9 @@ export function ScoreRing({ value, size = 120, label }: { value: number; size?: 
         cy={60}
         r={r}
         fill="none"
-        stroke="var(--color-accent)"
+        stroke="var(--color-ink)"
         strokeWidth={10}
-        strokeLinecap="round"
+        strokeLinecap="butt"
         strokeDasharray={`${(value / 100) * c} ${c}`}
         transform="rotate(-90 60 60)"
         className="score-ring"
@@ -361,11 +362,11 @@ export function ScoreRing({ value, size = 120, label }: { value: number; size?: 
 }
 
 /** Horizontal 0–100 bar with optional earlier marker. */
-export function ScoreBar({ value, previous, color = 'var(--color-accent)' }: { value: number; previous?: number; color?: string }) {
+export function ScoreBar({ value, previous, color = 'var(--color-ink)' }: { value: number; previous?: number; color?: string }) {
   return (
-    <div className="relative h-2 rounded-full bg-surface-muted" aria-hidden>
-      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(value, 2)}%`, background: color }} />
-      {previous !== undefined && <span className="absolute -top-1 h-4 w-0.5 rounded-full bg-ink-tertiary" style={{ left: `calc(${previous}% - 1px)` }} />}
+    <div className="relative h-2 bg-surface-muted" aria-hidden>
+      <div className="h-full transition-[width] duration-500" style={{ width: `${Math.max(value, 2)}%`, background: color }} />
+      {previous !== undefined && <span className="absolute -top-1 h-4 w-0.5 bg-accent" style={{ left: `calc(${previous}% - 1px)` }} />}
     </div>
   );
 }

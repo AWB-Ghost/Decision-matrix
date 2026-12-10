@@ -3,6 +3,8 @@ import { addTask, answer, open } from './helpers';
 
 test('reflection saves as you go', async ({ page }) => {
   await open(page);
+  const checkIn = page.getByRole('button', { name: 'Evening check-in' });
+  if ((await checkIn.getAttribute('aria-expanded')) === 'false') await checkIn.click();
   await answer(page, 'Did you feel happy with how the day went?', 'Yes');
   await page.getByRole('radiogroup', { name: 'Rate the day' }).getByRole('radio').nth(3).click();
   await page.getByLabel('What went well?').fill('Finished the report');
@@ -22,7 +24,7 @@ test('assessment: 18 questions, results, growth plan, shows on the dashboard', a
   await page.getByRole('button', { name: 'See my results' }).click();
   await expect(page.getByRole('heading', { name: 'Your time skills' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your growth plan' })).toBeVisible();
-  await expect(page.getByText('Focus 1')).toBeVisible();
+  await expect(page.locator('#plan-h').locator('..').getByRole('heading', { level: 3 }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Techniques to try' })).toBeVisible();
   await page.goto('/#/dashboard');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

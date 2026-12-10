@@ -24,7 +24,7 @@ export async function expectNoHorizontalOverflow(page: Page) {
 }
 
 /**
- * Open the app as a returning user (skips the welcome screen) with reduced motion, so the splash is short.
+ * Open the app as a returning user (skips the landing page) with reduced motion.
  * The seed is only written when this browser has no Triage data yet, so reloads keep what a test saved.
  */
 export async function open(page: Page, path = '/', { onboarded = true } = {}) {
@@ -35,5 +35,5 @@ export async function open(page: Page, path = '/', { onboarded = true } = {}) {
         localStorage.setItem('triage.data.v2', JSON.stringify({ version: 2, tasks: [], reflections: {}, assessments: [], posts: [], profile: { name: '', onboarded: true } }));
     });
   await page.goto(path);
-  await expect(page.getByRole('status', { name: 'Loading Triage' })).toHaveCount(0);
+  await expect(page.locator('h1').first()).toBeVisible();
 }
