@@ -1,5 +1,5 @@
 import { PageHero, glass } from '@/components/PageHero';
-import { IMG } from '@/assets/images';
+import { ALT, IMG } from '@/assets/images';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -22,7 +22,7 @@ export function AssessView() {
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <>
-      <PageHero image={IMG.trail} alt="A walker on a winding trail through golden hills at sunrise" position="center 70%" eyebrow="Self-assessment" title="How do you handle your time?" />
+      <PageHero image={IMG.trail} alt={ALT.trail} position="center 40%" index="04" eyebrow="Self-assessment" title="How do you handle your time?" />
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="max-w-[58ch] text-[16px] leading-relaxed text-ink-secondary">
@@ -139,7 +139,7 @@ function Quiz({ onExit }: { onExit: () => void }) {
                 tabIndex={chosen === undefined ? (idx === 0 ? 0 : -1) : on ? 0 : -1}
                 onClick={() => choose(idx)}
                 className={cn(
-                  'flex min-h-[58px] items-center gap-3.5 rounded-[14px] border bg-surface px-4 py-3 text-left text-[15.5px] font-medium transition-[border-color,background-color,box-shadow] duration-150',
+                  'flex min-h-[58px] items-center gap-3.5 rounded-[4px] border bg-surface px-4 py-3 text-left text-[15.5px] font-medium transition-[border-color,background-color,box-shadow] duration-150',
                   on ? 'border-accent bg-accent-soft text-ink shadow-[0_0_0_1px_var(--color-accent)]' : 'border-line text-ink hover:border-line-strong hover:bg-surface-muted',
                 )}
               >
@@ -193,12 +193,13 @@ function Results({ onRetake }: { onRetake: () => void }) {
         <PageHero
           className="w-full"
           image={IMG.trail}
-          alt="A walker on a winding trail through golden hills at sunrise"
-          position="center 70%"
+          alt={ALT.trail}
+          position="center 40%"
+          index="04"
           eyebrow={`Self-assessment · ${formatDayShort(latest.takenAt.slice(0, 10), today)}`}
           title="Your time skills"
           aside={
-            <button type="button" onClick={onRetake} className={cn('inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold', glass)}>
+            <button type="button" onClick={onRetake} className={cn('inline-flex min-h-[44px] items-center gap-2 rounded-[2px] px-5 text-[15px] font-semibold', glass)}>
               <RotateCcw size={16} aria-hidden /> Retake
             </button>
           }

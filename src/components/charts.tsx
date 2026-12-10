@@ -111,7 +111,7 @@ export function DailyBars({ points, today }: { points: DayPoint[]; today: DayKey
 export function Legend({ color, border, children }: { color: string; border?: boolean; children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={cn('h-2.5 w-2.5 rounded-[3px]', border && 'border border-[#e7c3ae]')} style={{ background: color }} aria-hidden />
+      <span className={cn('h-2.5 w-2.5 rounded-[3px]', border && 'border border-[#f0b0ab]')} style={{ background: color }} aria-hidden />
       {children}
     </span>
   );
@@ -181,7 +181,7 @@ export function Heatmap({ points, today }: { points: DayPoint[]; today: DayKey }
   const weeks: Array<Array<DayPoint | null>> = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   const level = (p: DayPoint) => (!p.logged ? 0 : p.done === 0 ? 1 : p.done <= 2 ? 2 : p.done <= 5 ? 3 : 4);
-  const shades = ['var(--color-surface-muted)', '#f1d9cb', '#e3ac8e', '#cc7a52', '#a84a22'];
+  const shades = ['var(--color-surface-muted)', '#f6d4d1', '#ec958f', '#df5a52', '#d42a24'];
   return (
     <figure>
       <div className="flex gap-1.5">
@@ -236,7 +236,7 @@ export function QuadrantMatrix({ counts }: { counts: Record<QuadrantId, number> 
     const c = counts[id];
     const pct = total ? Math.round((c / total) * 100) : 0;
     return (
-      <div className="relative flex min-h-[104px] flex-col justify-between overflow-hidden rounded-[12px] p-3" style={{ background: q[id].soft }}>
+      <div className="relative flex min-h-[104px] flex-col justify-between overflow-hidden rounded-[4px] p-3" style={{ background: q[id].soft }}>
         <div aria-hidden className="absolute inset-x-0 bottom-0 transition-[height] duration-500" style={{ height: `${(c / max) * 62}%`, background: q[id].color, opacity: 0.16 }} />
         <p className="relative flex items-center gap-1.5 text-[12.5px] font-semibold leading-tight text-ink">
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: q[id].color }} />
@@ -322,7 +322,7 @@ export function ImprovementLoop({ active, className }: { active?: LoopStep; clas
             <text x={x} y={y - 2} textAnchor="middle" fontSize={14.5} fontWeight={700} fill={on ? '#fff' : 'var(--color-ink)'}>
               {s.title}
             </text>
-            <text x={x} y={y + 15} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={on ? '#f3dccf' : 'var(--color-ink-tertiary)'}>
+            <text x={x} y={y + 15} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={on ? '#fbe0de' : 'var(--color-ink-tertiary)'}>
               {i + 1}
             </text>
           </g>

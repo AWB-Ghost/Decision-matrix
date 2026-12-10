@@ -10,12 +10,12 @@ export function TipCard({ tip, reason, compact }: { tip: Tip; reason?: string; c
     <article className="card flex flex-col p-4">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-semibold text-accent-strong">{dimTitle(tip.dimension)}</span>
-        {tip.tags.includes('procrastination') && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-[#7a5212]">Anti-procrastination</span>}
+        {tip.tags.includes('procrastination') && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-[#7a5300]">Anti-procrastination</span>}
       </div>
       <h3 className="mt-2 text-[16px] font-semibold leading-snug text-ink">{tip.title}</h3>
       {reason && <p className="mt-1 text-[13px] italic leading-snug text-ink-quiet">{reason}</p>}
       {!compact && <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">{tip.body}</p>}
-      <p className="mt-3 flex gap-2 rounded-[10px] bg-surface-muted px-3 py-2 text-[13.5px] leading-snug text-ink">
+      <p className="mt-3 flex gap-2 rounded-[4px] bg-surface-muted px-3 py-2 text-[13.5px] leading-snug text-ink">
         <Sparkles size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
         <span>
           <span className="font-semibold">Try today: </span>

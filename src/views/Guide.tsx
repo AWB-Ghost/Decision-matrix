@@ -1,5 +1,5 @@
 import { PageHero } from '@/components/PageHero';
-import { IMG } from '@/assets/images';
+import { ALT, IMG } from '@/assets/images';
 import { useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
 import { Button, Chip, Notice } from '@/components/ui';
@@ -16,7 +16,7 @@ import { useData } from '@/state';
 export function GuideView() {
   return (
     <div>
-      <PageHero image={IMG.reading} alt="A quiet reading corner with an armchair and an open book in afternoon light" position="center 55%" eyebrow="Guide" title="How Triage works" subtitle="The decision rule, the improvement loop, a library of discipline and anti-procrastination techniques, and your data." />
+      <PageHero image={IMG.reading} alt={ALT.reading} position="center 65%" index="05" eyebrow="Guide" title="How Triage works" subtitle="The decision rule, the improvement loop, a library of discipline and anti-procrastination techniques, and your data." />
       <HowItDecides />
       <Loop />
       <Techniques />
@@ -190,7 +190,7 @@ function YourData() {
           <Download size={16} aria-hidden /> Download backup
         </Button>
         <input ref={fileRef} id="import-file" type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void importJson(e.target.files?.[0])} />
-        <label htmlFor="import-file" className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-surface-muted">
+        <label htmlFor="import-file" className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[4px] border border-line bg-surface px-4 text-[15px] font-semibold text-ink hover:bg-surface-muted">
           <Upload size={16} aria-hidden /> Restore from backup
         </label>
         <Button variant="danger" onClick={() => setConfirm(true)}>

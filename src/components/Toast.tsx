@@ -37,13 +37,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[80] flex justify-center px-4"
       >
         {toast && (
-          <div key={toast.id} className="anim-fade-up pointer-events-auto flex max-w-[420px] items-center gap-3 rounded-[14px] bg-ink px-4 py-3 text-[14px] font-medium text-white shadow-[0_10px_30px_rgba(20,30,50,0.25)]">
+          <div key={toast.id} className="anim-fade-up pointer-events-auto flex max-w-[420px] items-center gap-3 rounded-[4px] bg-ink px-4 py-3 text-[14px] font-medium text-white shadow-[0_10px_30px_rgba(20,30,50,0.25)]">
             {toast.tone === 'success' ? <Check size={16} strokeWidth={2.2} aria-hidden /> : <Info size={16} aria-hidden />}
             <span>{toast.message}</span>
             {toast.action && (
               <button
                 type="button"
-                className="-my-1 ml-1 min-h-[36px] rounded-lg px-2 font-semibold text-[#f0b08f] hover:bg-white/10"
+                className="-my-1 ml-1 min-h-[36px] rounded-lg px-2 font-semibold text-[#ff9d97] hover:bg-white/10"
                 onClick={() => {
                   toast.action!.onClick();
                   setToast(null);

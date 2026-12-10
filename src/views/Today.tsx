@@ -23,9 +23,9 @@ const EMPTY: Answers = { urgent: null, important: null, moreThanFive: null, recu
 
 const TONE: Record<Bucket['tone'], { dot: string; soft: string; text: string }> = {
   accent: { dot: 'var(--color-accent)', soft: 'var(--color-accent-soft)', text: 'var(--color-accent-strong)' },
-  teal: { dot: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)', text: '#3f5a3a' },
-  amber: { dot: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)', text: '#7a5212' },
-  slate: { dot: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)', text: '#5a5248' },
+  teal: { dot: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)', text: '#1a3fa8' },
+  amber: { dot: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)', text: '#7a5300' },
+  slate: { dot: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)', text: '#4a4a47' },
 };
 
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -83,18 +83,19 @@ export function TodayView() {
       <PageHero
         image={hero.src}
         alt={hero.alt}
+        index="01"
         eyebrow={`${greeting()}${data.profile.name ? `, ${data.profile.name}` : ''}`}
         title={label === 'Today' ? 'Your day' : label}
         subtitle={formatDayLong(day)}
         aside={
           <div className="flex items-center gap-1.5" role="group" aria-label="Choose day">
-            <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className={cn('flex h-11 w-11 items-center justify-center rounded-full', glass)}>
+            <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className={cn('flex h-11 w-11 items-center justify-center rounded-[2px]', glass)}>
               <ChevronLeft size={19} aria-hidden />
             </button>
-            <button type="button" onClick={() => setDay(today)} disabled={day === today} className={cn('min-h-[44px] min-w-[84px] rounded-full px-4 text-[15px] font-semibold disabled:opacity-60', day === today ? glass : 'bg-[#fffdf9] text-ink hover:bg-white')}>
+            <button type="button" onClick={() => setDay(today)} disabled={day === today} className={cn('min-h-[44px] min-w-[84px] rounded-[2px] px-4 text-[15px] font-semibold disabled:opacity-60', day === today ? glass : 'bg-ink text-white hover:bg-accent')}>
               Today
             </button>
-            <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className={cn('flex h-11 w-11 items-center justify-center rounded-full', glass)}>
+            <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className={cn('flex h-11 w-11 items-center justify-center rounded-[2px]', glass)}>
               <ChevronRight size={19} aria-hidden />
             </button>
           </div>
@@ -108,9 +109,9 @@ export function TodayView() {
       </dl>
 
       {intention && (
-        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#d3dfcc] bg-success-soft px-4 py-3 sm:max-w-[760px]">
+        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[4px] border border-[#c6e3d3] bg-success-soft px-4 py-3 sm:max-w-[760px]">
           <Sparkles size={18} className="shrink-0 text-success" aria-hidden />
-          <p className="min-w-0 flex-1 text-[14.5px] text-[#3d5639]">
+          <p className="min-w-0 flex-1 text-[14.5px] text-[#16613c]">
             <span className="font-semibold">Your one important thing{day === today ? ' today' : ''}:</span> {intention}
           </p>
           <Button
@@ -244,8 +245,8 @@ function CarryOver({ tasks, today, onMove, onToggle, onMoveAll }: { tasks: Task[
     <section aria-labelledby="carry-h" className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 bg-warning-soft px-4 py-2.5">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[40px] min-w-0 flex-1 items-center gap-2 text-left">
-          <ChevronDown size={18} className={cn('shrink-0 text-[#7a5212] transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
-          <h2 id="carry-h" className="text-[15.5px] font-semibold text-[#6e4a10]">
+          <ChevronDown size={18} className={cn('shrink-0 text-[#7a5300] transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
+          <h2 id="carry-h" className="text-[15.5px] font-semibold text-[#6b4a00]">
             Still open from earlier · {tasks.length}
           </h2>
         </button>
@@ -387,7 +388,7 @@ function TaskForm({
 
         <div aria-live="polite">
           {preview && complete ? (
-            <div className="anim-fade-up rounded-[14px] bg-accent-soft px-4 py-3">
+            <div className="anim-fade-up rounded-[4px] bg-accent-soft px-4 py-3">
               <p className="text-[12px] font-semibold uppercase tracking-[0.07em] text-accent-strong">Case {preview.caseNumber} of 8</p>
               <p className="mt-0.5 text-[18px] font-semibold tracking-[-0.01em] text-ink">{preview.action}</p>
               <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">{preview.detail}</p>

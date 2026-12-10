@@ -100,7 +100,7 @@ test('the landing page is reachable from the logo and returns to the app', async
   await open(page);
   await page.getByRole('link', { name: 'Triage home' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Decide what matters.');
-  await expect(page.getByRole('img', { name: /writing in a notebook/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /writing with a red pencil/ })).toBeVisible();
   await page.getByRole('button', { name: 'Open today' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your day');
 });

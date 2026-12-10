@@ -1,0 +1,16 @@
+/* Latin subsets only, bundled locally (SIL OFL 1.1 — see src/assets/fonts/LICENSE.txt). No network font requests. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('./assets/fonts/archivo-latin-wdth.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter-latin-wght.woff2') format('woff2-variations');
+}

@@ -1,17 +1,20 @@
-import { useId, useState } from 'react';
-import { ArrowRight, ChevronDown, CloudOff, Lock, Sparkles, UserX } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { LogoMark } from '@/components/LogoMark';
 import { ScoreRing } from '@/components/charts';
-import { IMG } from '@/assets/images';
+import { ALT, IMG } from '@/assets/images';
 import { NAME_MAX } from '@/lib/store';
 import { TIPS } from '@/lib/tips';
 import { cn } from '@/lib/cn';
 
 type Next = 'today' | 'assess';
 
+const WRAP = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8';
+
 /**
- * The public front page. First-time visitors land here (it replaces the old welcome screen);
- * returning users reach it from the logo at #/home.
+ * The public front page, Swiss editorial style: strict grid, ruled sections, numbered labels,
+ * black-and-white photography and one signal red. First-time visitors land here; returning
+ * users reach it from the logo at #/home.
  */
 export function Landing({ onboarded, name: savedName, onStart }: { onboarded: boolean; name: string; onStart: (name: string, next: Next) => void }) {
   const id = useId();
@@ -20,69 +23,69 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
   const scrollTo = (sel: string) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <div className="bg-canvas text-ink">
-      {/* ------------------------------------------------------------ Hero */}
-      <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink text-white" aria-labelledby={`${id}-h`}>
-        <picture>
-          <source media="(max-width: 767px)" srcSet={IMG.heroSm} />
-          <img src={IMG.hero} alt="Someone writing in a notebook at a sunlit table in the morning" className="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_center] md:object-center" fetchPriority="high" />
-        </picture>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(24,18,12,0.92)_0%,rgba(24,18,12,0.55)_45%,rgba(24,18,12,0.25)_100%)] md:bg-[linear-gradient(to_right,rgba(24,18,12,0.88)_0%,rgba(24,18,12,0.55)_42%,rgba(24,18,12,0)_75%)]" />
-
-        <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-4 px-5 pt-[max(18px,env(safe-area-inset-top))] sm:px-8">
-          <a href="#/home" className="flex min-h-[44px] items-center gap-2.5" aria-label="Triage home">
-            <LogoMark size={30} />
-            <span className="display text-[26px] leading-none text-white">Triage</span>
+    <div className="bg-surface text-ink">
+      {/* ------------------------------------------------------------ Top bar */}
+      <div className="border-b border-ink">
+        <div className={cn(WRAP, 'flex items-center justify-between gap-4 pt-[env(safe-area-inset-top)]')}>
+          <a href="#/home" className="flex min-h-[60px] items-center gap-2.5" aria-label="Triage home">
+            <LogoMark size={28} />
+            <span className="display text-[22px] uppercase leading-none tracking-[-0.02em]">Triage</span>
           </a>
-          <nav aria-label="Page" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Page" className="hidden items-center gap-7 md:flex">
             {[
-              ['How it works', '#how-it-works'],
-              ['Features', '#features'],
-              ['Questions', '#faq'],
-            ].map(([label, sel]) => (
-              <button key={sel} type="button" onClick={() => scrollTo(sel)} className="min-h-[44px] rounded-full px-4 text-[14.5px] font-medium text-white/85 hover:text-white">
+              ['01', 'How it works', '#how-it-works'],
+              ['02', 'Features', '#features'],
+              ['03', 'Questions', '#faq'],
+            ].map(([n, label, sel]) => (
+              <button key={sel} type="button" onClick={() => scrollTo(sel)} className="flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-ink-secondary hover:text-ink">
+                <span className="tabular text-[11px] text-accent">{n}</span>
                 {label}
               </button>
             ))}
           </nav>
           {onboarded && (
-            <button type="button" onClick={() => go('today')} className="min-h-[44px] rounded-full bg-[#fffdf9] px-5 text-[14.5px] font-semibold text-ink hover:bg-white">
+            <button type="button" onClick={() => go('today')} className="min-h-[44px] rounded-[2px] bg-ink px-5 text-[14.5px] font-semibold text-white hover:bg-accent">
               Open the app
             </button>
           )}
         </div>
+      </div>
 
-        <div className="mx-auto flex w-full max-w-[1240px] flex-1 items-end px-5 pb-12 pt-24 sm:px-8 md:items-center md:pb-20">
-          <div className="max-w-[620px]">
-            <p className="anim-rise inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white/90 backdrop-blur-md">
-              <Sparkles size={14} aria-hidden /> A calm daily companion — free and private
-            </p>
-            <h1 id={`${id}-h`} className="display anim-rise mt-5 text-[54px] leading-[0.95] text-white sm:text-[72px] lg:text-[88px]">
+      {/* ------------------------------------------------------------ Hero */}
+      <section className="relative isolate overflow-hidden border-b border-ink" aria-labelledby={`${id}-h`}>
+        <img src={IMG.hero} alt={ALT.hero} className="absolute inset-0 -z-10 hidden h-full w-full object-cover object-[85%_center] md:block" fetchPriority="high" />
+        <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(to_right,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_42%,rgba(255,255,255,0)_62%)] md:block" />
+        <div className={cn(WRAP, 'flex flex-col justify-between gap-10 py-10 md:min-h-[calc(100svh-61px)] md:py-14')}>
+          <p className="anim-rise flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
+            <span aria-hidden className="h-3 w-3 bg-accent" /> A calm daily companion — free and private
+          </p>
+          <div className="max-w-[720px]">
+            <h1 id={`${id}-h`} className="display anim-rise text-[58px] leading-[0.86] sm:text-[88px] lg:text-[120px]">
               Decide what matters.
               <br />
-              <em className="text-[#f3c9ad]">Without the overwhelm.</em>
+              <em>Without the overwhelm.</em>
             </h1>
-            <p className="anim-rise mt-5 max-w-[46ch] text-[17px] leading-relaxed text-white/90">
+            <p className="anim-rise mt-7 max-w-[44ch] text-[17px] leading-relaxed text-ink-secondary">
               Three quick questions sort every task. Log your day, reflect in the evening, and watch your record — and your skills — grow.
             </p>
 
             {onboarded ? (
               <div className="anim-rise mt-8 flex flex-wrap gap-3">
-                <HeroButton onClick={() => go('today')} solid>
+                <BigButton onClick={() => go('today')} solid>
                   Open today <ArrowRight size={18} aria-hidden />
-                </HeroButton>
-                <HeroButton onClick={() => go('assess')}>Retake the assessment</HeroButton>
+                </BigButton>
+                <BigButton onClick={() => go('assess')}>Retake the assessment</BigButton>
               </div>
             ) : (
               <form
-                className="anim-rise mt-8 max-w-[520px]"
+                className="anim-rise mt-8 max-w-[560px]"
                 onSubmit={(e) => {
                   e.preventDefault();
                   go('today');
                 }}
               >
-                <label htmlFor={`${id}-n`} className="text-[14px] font-medium text-white/90">
-                  What should we call you? <span className="text-white/70">(optional)</span>
+                <label htmlFor={`${id}-n`} className="text-[13px] font-semibold uppercase tracking-[0.1em]">
+                  What should we call you? <span className="font-medium normal-case tracking-normal text-ink-quiet">(optional)</span>
                 </label>
                 <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
                   <input
@@ -92,57 +95,50 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your first name"
                     autoComplete="given-name"
-                    className="min-h-[52px] w-full rounded-full border border-white/30 bg-white/12 px-5 text-[16px] text-white placeholder:text-white/65 backdrop-blur-md focus:border-white focus:outline-none sm:flex-1"
+                    className="min-h-[54px] w-full rounded-[2px] border border-ink bg-white px-4 text-[16px] text-ink placeholder:text-ink-quiet focus:border-accent focus:outline-none sm:flex-1"
                   />
-                  <HeroButton type="submit" solid>
+                  <BigButton type="submit" solid>
                     Start with today
-                  </HeroButton>
+                  </BigButton>
                 </div>
-                <button type="button" onClick={() => go('assess')} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                <button type="button" onClick={() => go('assess')} className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
                   Or take the 3-minute assessment <ArrowRight size={16} aria-hidden />
                 </button>
               </form>
             )}
           </div>
         </div>
+        <img src={IMG.heroSm} alt={ALT.hero} className="block aspect-[16/9] w-full border-t border-ink object-cover object-right md:hidden" />
       </section>
 
-      {/* ------------------------------------------------------------ Trust strip */}
-      <section aria-label="Why it feels safe" className="border-b border-line bg-surface">
-        <ul className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-5 px-5 py-7 sm:px-8 md:grid-cols-4">
+      {/* ------------------------------------------------------------ Facts strip */}
+      <section aria-label="Why it feels safe" className="border-b border-ink">
+        <ul className={cn(WRAP, 'grid grid-cols-2 md:grid-cols-4')}>
           {[
-            [Lock, 'Private by design', 'Nothing leaves this browser.'],
-            [UserX, 'No account', 'No sign-up, no email, no password.'],
-            [CloudOff, 'Works offline', 'Even as a single downloaded file.'],
-            [Sparkles, 'Grounded in a course', 'The eight-case rule, not guesswork.'],
-          ].map(([Icon, t, d]) => {
-            const I = Icon as typeof Lock;
-            return (
-              <li key={t as string} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-                  <I size={17} aria-hidden />
-                </span>
-                <span>
-                  <span className="block text-[15px] font-semibold">{t as string}</span>
-                  <span className="block text-[13.5px] leading-snug text-ink-secondary">{d as string}</span>
-                </span>
-              </li>
-            );
-          })}
+            ['Private by design', 'Nothing leaves this browser.'],
+            ['No account', 'No sign-up, no email, no password.'],
+            ['Works offline', 'Even as a single downloaded file.'],
+            ['Grounded in a course', 'The eight-case rule, not guesswork.'],
+          ].map(([t, d], i) => (
+            <li key={t} className={cn('py-6 pr-4', i % 2 === 1 && 'border-l border-line pl-4 md:pl-6', i >= 2 && 'border-t border-line md:border-t-0', i === 2 && 'md:border-l md:pl-6')}>
+              <span className="tabular text-[12px] font-semibold text-accent">{String(i + 1).padStart(2, '0')}</span>
+              <span className="mt-2 block text-[16px] font-semibold">{t}</span>
+              <span className="mt-0.5 block text-[14px] leading-snug text-ink-secondary">{d}</span>
+            </li>
+          ))}
         </ul>
       </section>
 
       {/* ------------------------------------------------------------ How it works */}
-      <section id="how-it-works" aria-labelledby={`${id}-how`} className="mx-auto max-w-[1240px] scroll-mt-6 px-5 py-20 sm:px-8 md:py-28">
-        <p className="eyebrow text-accent-strong">How it works</p>
-        <h2 id={`${id}-how`} className="display mt-3 max-w-[16ch] text-[44px] leading-[1] md:text-[64px]">
+      <section id="how-it-works" aria-labelledby={`${id}-how`} className={cn(WRAP, 'scroll-mt-4 py-20 md:py-28')}>
+        <SectionHead n="01" label="How it works" id={`${id}-how`}>
           A loop you can keep, <em>one day at a time.</em>
-        </h2>
-        <ol className="mt-14 flex flex-col gap-16 md:gap-24">
+        </SectionHead>
+        <ol className="mt-14">
           <Step
             n="01"
             image={IMG.midday}
-            alt="Sticky notes sorted into four colour groups on a desk"
+            alt={ALT.midday}
             title="Decide in three questions"
             text="Is it urgent? Is it important to you? Will it take more than five minutes? Every task lands in one of six clear groups — do now, schedule it, keep a buffer, or let it wait."
             chips={['Do now', 'Attend to soon', 'Schedule it', 'Interruption buffer', 'After important work', 'Brief breaks']}
@@ -150,79 +146,80 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
           <Step
             n="02"
             image={IMG.evening}
-            alt="A journal and a cup of tea under a warm lamp in the evening"
+            alt={ALT.evening}
             title="Log the day, then reflect"
             text="Tick things off and rate how each went. In the evening, one honest question: did you feel happy with how the day went? Add what went well and tomorrow’s one important thing."
             chips={['Ratings', 'Evening check-in', 'Tomorrow’s one thing']}
-            flip
           />
           <Step
             n="03"
             image={IMG.trail}
-            alt="A walker on a winding trail through hills at sunrise"
+            alt={ALT.trail}
             title="See your record, then improve"
             text="Your dashboard shows where your time really went and which days felt good. An 18-question assessment maps six time skills and gives you a two-step plan. Retake it and compare."
             chips={['Dashboard', 'Six skills', 'Growth plan']}
-            tall
+            position="center 35%"
           />
         </ol>
       </section>
 
-      {/* ------------------------------------------------------------ Features bento */}
-      <section id="features" aria-labelledby={`${id}-feat`} className="scroll-mt-6 bg-surface py-20 md:py-28">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <p className="eyebrow text-accent-strong">Everything in one calm place</p>
-          <h2 id={`${id}-feat`} className="display mt-3 max-w-[18ch] text-[44px] leading-[1] md:text-[64px]">
-            Built to help you <em>actually</em> follow through.
-          </h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-6">
-            <Bento className="md:col-span-3 md:row-span-2" image={IMG.posts} alt="Hands photographing a finished notebook page at a café" title="Post your progress" text="A private feed for wins, thoughts, questions, photos and videos. Share any post to X or your phone’s share sheet — only when you choose." tall />
-            <Bento className="md:col-span-3" image={IMG.stones} alt="Balanced stones on a misty lake shore" title="A mirror, not a scorecard" text="Tasks per day, day ratings, your urgent/important mix and a 15-week record." />
-            <article className="card flex flex-col justify-between gap-6 p-6 md:col-span-3 md:flex-row md:items-center">
+      {/* ------------------------------------------------------------ Features grid */}
+      <section id="features" aria-labelledby={`${id}-feat`} className="scroll-mt-4 border-t border-ink bg-canvas py-20 md:py-28">
+        <div className={WRAP}>
+          <SectionHead n="02" label="Features" id={`${id}-feat`}>
+            Built to help you <em>follow through.</em>
+          </SectionHead>
+          <div className="mt-12 grid gap-px border border-ink bg-ink md:grid-cols-2">
+            <Cell image={IMG.posts} alt={ALT.posts} n="A" title="Post your progress" text="A private feed for wins, thoughts, questions, photos and videos. Share any post to X or your phone’s share sheet — only when you choose." />
+            <Cell image={IMG.stones} alt={ALT.stones} n="B" title="A mirror, not a scorecard" text="Tasks per day, day ratings, your urgent/important mix and a 15-week record of the days you logged." />
+            <article className="flex flex-col justify-between gap-6 bg-surface p-6 sm:flex-row sm:items-center md:p-8">
               <div>
-                <h3 className="display text-[30px] leading-tight">Know your six skills</h3>
-                <p className="mt-2 max-w-[36ch] text-[15px] leading-relaxed text-ink-secondary">Prioritising, investing in what matters, interruptions, small loops, reflection, rest.</p>
+                <p className="tabular text-[12px] font-semibold text-accent">C</p>
+                <h3 className="display mt-2 text-[30px] leading-[1]">Know your six skills</h3>
+                <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-ink-secondary">Prioritising, investing in what matters, interruptions, small loops, reflection, rest.</p>
               </div>
               <ScoreRing value={72} size={112} label="Example score" />
             </article>
-            <article className="relative isolate overflow-hidden rounded-[var(--radius-card)] bg-ink p-6 text-white md:col-span-6 md:p-10">
-              <img src={IMG.reading} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-35" loading="lazy" />
-              <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(24,18,12,0.92),rgba(24,18,12,0.6))]" />
-              <div className="grid gap-8 md:grid-cols-[1fr_1.1fr] md:items-center">
-                <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/80">Coach</p>
-                  <h3 className="display mt-2 text-[38px] leading-[1] md:text-[52px]">{TIPS.length} techniques, picked for you.</h3>
-                  <p className="mt-3 max-w-[44ch] text-[15.5px] leading-relaxed text-white/85">Discipline and anti-procrastination techniques, each with one small thing to try today. The coach reads your own log — tasks that keep waiting, days that felt heavy — and suggests what fits.</p>
-                </div>
-                <figure className="rounded-[20px] border border-white/20 bg-white/10 p-5 backdrop-blur-md">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#f3c9ad]">Anti-procrastination</p>
-                  <p className="display mt-2 text-[28px] leading-tight">Start with just five minutes</p>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-white/85">Commit to five minutes on the task you’ve been avoiding, with permission to stop. Once you’re moving, you may well keep going.</p>
-                </figure>
-              </div>
+            <article className="bg-ink p-6 text-white md:p-8">
+              <p className="tabular text-[12px] font-semibold text-[#ff6a63]">D</p>
+              <h3 className="display mt-2 text-[30px] leading-[1]">{TIPS.length} techniques, picked for you.</h3>
+              <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-white/80">Discipline and anti-procrastination techniques, each with one small thing to try today. The coach reads your own log and suggests what fits.</p>
+              <figure className="mt-6 border-l-[3px] border-accent pl-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/70">Anti-procrastination</p>
+                <p className="mt-1 text-[18px] font-semibold">Start with just five minutes</p>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-white/80">Commit to five minutes on the task you’ve been avoiding, with permission to stop. Once you’re moving, you may well keep going.</p>
+              </figure>
             </article>
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------------------ Statement band */}
-      <section aria-label="Our promise" className="relative isolate overflow-hidden">
-        <img src={IMG.stones} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[rgba(245,240,232,0.55)]" />
-        <div className="mx-auto max-w-[1000px] px-5 py-24 text-center sm:px-8 md:py-36">
-          <p className="display text-[40px] leading-[1.05] text-ink md:text-[64px]">
-            The goal isn’t to do more. <em className="text-accent-strong">It’s to feel in control of your time.</em>
-          </p>
-          <p className="mx-auto mt-5 max-w-[52ch] text-[15.5px] leading-relaxed text-ink-secondary">No streak shaming, no notifications, no leaderboards. Measure first, then choose deliberately.</p>
+      {/* ------------------------------------------------------------ Statement */}
+      <section aria-label="Our promise" className="bg-accent text-white">
+        <div className={cn(WRAP, 'grid gap-8 py-20 md:grid-cols-[1fr_3fr] md:py-28')}>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em]">Our promise</p>
+          <div>
+            <p className="display text-[44px] leading-[0.92] md:text-[80px]">
+              The goal isn’t to do more. <span className="text-ink">It’s to feel in control of your time.</span>
+            </p>
+            <p className="mt-6 max-w-[52ch] text-[16px] leading-relaxed text-white">No streak shaming, no notifications, no leaderboards. Measure first, then choose deliberately.</p>
+          </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------------ FAQ */}
-      <section id="faq" aria-labelledby={`${id}-faq`} className="mx-auto max-w-[880px] scroll-mt-6 px-5 py-20 sm:px-8 md:py-28">
-        <h2 id={`${id}-faq`} className="display text-[44px] leading-[1] md:text-[56px]">
-          Questions, <em>answered.</em>
-        </h2>
-        <div className="mt-10 divide-y divide-line border-y border-line">
+      <section id="faq" aria-labelledby={`${id}-faq`} className={cn(WRAP, 'grid scroll-mt-4 gap-10 py-20 md:grid-cols-[1fr_1.6fr] md:py-28')}>
+        <div>
+          <p className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
+            <span className="tabular text-accent">03</span>
+            <span aria-hidden className="h-px w-6 bg-ink" />
+            Questions
+          </p>
+          <h2 id={`${id}-faq`} className="display mt-5 text-[44px] leading-[0.92] md:text-[60px]">
+            Asked <em>&amp; answered.</em>
+          </h2>
+        </div>
+        <div className="border-t-[3px] border-ink">
           {[
             ['Where is my data stored?', 'Only in this browser on this device — text in local storage, photos and videos in the browser’s own database. There is no server and nothing is sent anywhere. You can download a backup from the Guide.'],
             ['Do I need an account?', 'No. Open the site and start. Because there’s no account, other devices won’t see your log unless you restore a backup there.'],
@@ -230,37 +227,35 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
             ['Where do the coach techniques come from?', 'They are adapted in our own words from study notes on discipline, habits and procrastination. Each one ends with something small you can try today.'],
             ['Can I share my progress?', 'Yes. Posts stay private until you tap Share on one — then you can send it to X, your phone’s share sheet, or copy the text.'],
           ].map(([q, a]) => (
-            <details key={q} className="group py-1">
-              <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={q} className="group border-b border-ink">
+              <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-semibold [&::-webkit-details-marker]:hidden">
                 {q}
-                <ChevronDown size={20} className="shrink-0 text-ink-quiet transition-transform duration-200 group-open:rotate-180" aria-hidden />
+                <Plus size={22} className="shrink-0 text-accent transition-transform duration-200 group-open:rotate-45" aria-hidden />
               </summary>
-              <p className="pb-6 pr-8 text-[15.5px] leading-relaxed text-ink-secondary">{a}</p>
+              <p className="pb-6 pr-10 text-[15.5px] leading-relaxed text-ink-secondary">{a}</p>
             </details>
           ))}
         </div>
       </section>
 
       {/* ------------------------------------------------------------ Final CTA + footer */}
-      <section aria-labelledby={`${id}-cta`} className="px-5 pb-6 sm:px-8">
-        <div className="relative isolate mx-auto max-w-[1240px] overflow-hidden rounded-[32px] bg-ink px-6 py-16 text-center text-white md:py-24">
-          <img src={IMG.morning} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" loading="lazy" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(24,18,12,0.55),rgba(24,18,12,0.88))]" />
-          <h2 id={`${id}-cta`} className="display text-[44px] leading-[1] md:text-[68px]">
-            Tomorrow starts <em className="text-[#f3c9ad]">tonight.</em>
-          </h2>
-          <p className="mx-auto mt-4 max-w-[44ch] text-[16px] leading-relaxed text-white/85">Add your first task in under a minute. Free, private, and yours.</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <HeroButton onClick={() => go('today')} solid>
-              {onboarded ? 'Open today' : 'Start your first day'} <ArrowRight size={18} aria-hidden />
-            </HeroButton>
+      <section aria-labelledby={`${id}-cta`} className="bg-ink text-white">
+        <div className="grid md:grid-cols-2">
+          <div className="flex flex-col justify-center px-5 py-16 sm:px-8 md:py-24 lg:pl-[max(2rem,calc((100vw-1280px)/2+2rem))]">
+            <h2 id={`${id}-cta`} className="display text-[52px] leading-[0.88] md:text-[84px]">
+              Tomorrow starts <span className="text-[#ff6a63]">tonight.</span>
+            </h2>
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed text-white/80">Add your first task in under a minute. Free, private, and yours.</p>
+            <div className="mt-8">
+              <button type="button" onClick={() => go('today')} className="inline-flex min-h-[54px] items-center gap-2 rounded-[2px] bg-white px-6 text-[16px] font-semibold text-ink hover:bg-accent hover:text-white">
+                {onboarded ? 'Open today' : 'Start your first day'} <ArrowRight size={18} aria-hidden />
+              </button>
+            </div>
           </div>
+          <img src={IMG.morning} alt="" className="h-full min-h-[280px] w-full object-cover" loading="lazy" />
         </div>
-        <footer className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 py-8 text-[13.5px] text-ink-secondary">
-          <span className="flex items-center gap-2">
-            <LogoMark size={22} />
-            <span className="display text-[20px] text-ink">Triage</span>
-          </span>
+        <footer className={cn(WRAP, 'flex flex-wrap items-center justify-between gap-4 border-t border-white/20 py-8 text-[13.5px] text-white/70')}>
+          <span className="display text-[18px] uppercase tracking-[-0.02em] text-white">Triage</span>
           <span>No accounts · No tracking · Your data stays on this device</span>
         </footer>
       </section>
@@ -268,14 +263,14 @@ export function Landing({ onboarded, name: savedName, onStart }: { onboarded: bo
   );
 }
 
-function HeroButton({ children, solid, onClick, type = 'button' }: { children: React.ReactNode; solid?: boolean; onClick?: () => void; type?: 'button' | 'submit' }) {
+function BigButton({ children, solid, onClick, type = 'button' }: { children: ReactNode; solid?: boolean; onClick?: () => void; type?: 'button' | 'submit' }) {
   return (
     <button
       type={type}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full px-6 text-[16px] font-semibold transition-colors',
-        solid ? 'bg-[#fffdf9] text-ink hover:bg-white' : 'border border-white/35 bg-white/10 text-white backdrop-blur-md hover:bg-white/20',
+        'inline-flex min-h-[54px] shrink-0 items-center justify-center gap-2 rounded-[2px] px-6 text-[16px] font-semibold transition-colors',
+        solid ? 'bg-ink text-white hover:bg-accent' : 'border border-ink bg-white/70 text-ink hover:bg-ink hover:text-white',
       )}
     >
       {children}
@@ -283,35 +278,50 @@ function HeroButton({ children, solid, onClick, type = 'button' }: { children: R
   );
 }
 
-function Step({ n, image, alt, title, text, chips, flip, tall }: { n: string; image: string; alt: string; title: string; text: string; chips: string[]; flip?: boolean; tall?: boolean }) {
+function SectionHead({ n, label, id, children }: { n: string; label: string; id: string; children: ReactNode }) {
   return (
-    <li className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
-      <div className={cn('overflow-hidden rounded-[28px] bg-surface-muted shadow-[0_24px_60px_-30px_rgba(60,35,15,0.45)]', flip && 'md:order-2')}>
-        <img src={image} alt={alt} className={cn('w-full object-cover', tall ? 'aspect-[4/5] max-h-[560px]' : 'aspect-[3/2]')} loading="lazy" />
-      </div>
-      <div className={cn(flip && 'md:order-1')}>
-        <p className="display text-[64px] leading-none text-accent md:text-[88px]">{n}</p>
-        <h3 className="display mt-3 text-[34px] leading-[1.05] md:text-[44px]">{title}</h3>
-        <p className="mt-4 max-w-[48ch] text-[16.5px] leading-relaxed text-ink-secondary">{text}</p>
-        <ul className="mt-6 flex flex-wrap gap-2">
+    <div className="grid gap-5 border-t-[3px] border-ink pt-5 md:grid-cols-[1fr_3fr]">
+      <p className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.14em]">
+        <span className="tabular text-accent">{n}</span>
+        <span aria-hidden className="h-px w-6 bg-ink" />
+        {label}
+      </p>
+      <h2 id={id} className="display max-w-[16ch] text-[44px] leading-[0.92] md:text-[72px]">
+        {children}
+      </h2>
+    </div>
+  );
+}
+
+function Step({ n, image, alt, title, text, chips, position = 'center' }: { n: string; image: string; alt: string; title: string; text: string; chips: string[]; position?: string }) {
+  return (
+    <li className="grid gap-6 border-t border-ink py-10 md:grid-cols-[1fr_1.4fr_1.6fr] md:gap-10">
+      <p className="display text-[72px] leading-[0.8] text-accent md:text-[112px]">{n}</p>
+      <div>
+        <h3 className="display text-[30px] leading-[1] md:text-[38px]">{title}</h3>
+        <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-ink-secondary">{text}</p>
+        <ul className="mt-5 flex flex-wrap gap-1.5">
           {chips.map((c) => (
-            <li key={c} className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-[13.5px] font-medium text-ink">
+            <li key={c} className="border border-ink px-2.5 py-1 text-[12.5px] font-semibold uppercase tracking-[0.06em]">
               {c}
             </li>
           ))}
         </ul>
       </div>
+      <img src={image} alt={alt} className="aspect-[3/2] w-full bg-surface-muted object-cover" style={{ objectPosition: position }} loading="lazy" />
     </li>
   );
 }
 
-function Bento({ image, alt, title, text, className, tall }: { image: string; alt: string; title: string; text: string; className?: string; tall?: boolean }) {
+function Cell({ image, alt, n, title, text }: { image: string; alt: string; n: string; title: string; text: string }) {
   return (
-    <article className={cn('relative isolate flex flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-ink p-6 text-white', tall ? 'min-h-[420px] md:min-h-[560px]' : 'min-h-[260px]', className)}>
-      <img src={image} alt={alt} className="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(24,18,12,0.88)_0%,rgba(24,18,12,0.35)_55%,rgba(24,18,12,0)_100%)]" />
-      <h3 className="display text-[34px] leading-[1.02]">{title}</h3>
-      <p className="mt-2 max-w-[40ch] text-[15px] leading-relaxed text-white/88">{text}</p>
+    <article className="flex flex-col bg-surface">
+      <img src={image} alt={alt} className="aspect-[16/10] w-full object-cover" loading="lazy" />
+      <div className="p-6 md:p-8">
+        <p className="tabular text-[12px] font-semibold text-accent">{n}</p>
+        <h3 className="display mt-2 text-[30px] leading-[1]">{title}</h3>
+        <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-secondary">{text}</p>
+      </div>
     </article>
   );
 }

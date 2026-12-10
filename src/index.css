@@ -2,47 +2,48 @@
 
 /* Tokens — docs/04_VISUAL_DESIGN_SYSTEM.md. Light first; dark mode intentionally deferred (post-MVP). */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif;
-  --font-display: 'Instrument Serif', 'New York', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 
-  /* Warm editorial palette (redesign Dec 2026): cream paper, ink, terracotta accent, sage and ochre. */
-  --color-canvas: #f5f0e8;
-  --color-surface: #fffdf9;
-  --color-surface-muted: #efe8dc;
-  --color-ink: #1f1b16;
-  --color-ink-secondary: #5c544a;
-  --color-ink-tertiary: #8d8478;
-  --color-ink-quiet: #675e53; /* AA on cream and white */
-  --color-line: #e6dccd;
-  --color-line-strong: #d4c7b4;
-  --color-accent: #a84a22;
-  --color-accent-strong: #8f3f1d;
-  --color-accent-soft: #f6e4d8;
-  --color-success: #4f6b4a;
-  --color-success-soft: #e4ebdd;
-  --color-success-ink: #3d5639;
-  --color-warning: #94650f;
-  --color-warning-soft: #f5ead2;
-  --color-danger: #b8383a;
-  --color-danger-soft: #f8e4e2;
+  /* Swiss editorial palette (redesign v2, Dec 2026): white paper, black ink, one signal red. */
+  --color-canvas: #f3f3f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #ebebe7;
+  --color-ink: #0a0a0a;
+  --color-ink-secondary: #4a4a47;
+  --color-ink-tertiary: #8a8a85;
+  --color-ink-quiet: #5c5c58; /* AA on paper and white */
+  --color-line: #dcdcd6;
+  --color-line-strong: #0a0a0a;
+  --color-accent: #d42a24; /* signal red, AA on white and paper */
+  --color-accent-strong: #a81d17;
+  --color-accent-soft: #fde8e6;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e3f2ea;
+  --color-success-ink: #16613c;
+  --color-warning: #9a6700;
+  --color-warning-soft: #f8eed6;
+  --color-danger: #c4231d;
+  --color-danger-soft: #fde8e6;
 
-  --color-q-ui: #a84a22; /* Urgent + important */
-  --color-q-ui-soft: #f6e4d8;
-  --color-q-imp: #5b7a55; /* Important, not urgent */
-  --color-q-imp-soft: #e4ebdf;
-  --color-q-urg: #a8761c; /* Urgent, not important */
-  --color-q-urg-soft: #f5ead2;
-  --color-q-none: #8a8175; /* Neither */
-  --color-q-none-soft: #ece6dc;
+  --color-q-ui: #d42a24; /* Urgent + important */
+  --color-q-ui-soft: #fde8e6;
+  --color-q-imp: #1f4fd8; /* Important, not urgent */
+  --color-q-imp-soft: #e7edfc;
+  --color-q-urg: #b27600; /* Urgent, not important */
+  --color-q-urg-soft: #f8eed6;
+  --color-q-none: #8a8a85; /* Neither */
+  --color-q-none-soft: #ececea;
 
-  --radius-card: 22px;
-  --radius-action: 999px;
-  --radius-sheet: 26px;
-  --shadow-card: 0 1px 2px rgba(60, 40, 20, 0.04), 0 8px 28px rgba(60, 40, 20, 0.05);
-  --shadow-sheet: 0 -8px 40px rgba(60, 40, 20, 0.14);
+  --radius-card: 4px;
+  --radius-action: 2px;
+  --radius-sheet: 8px;
+  --shadow-card: none;
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.14);
 
   --ease-out-quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
 
 @layer base {
   html {
@@ -76,7 +77,7 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 8px;
+    border-radius: 2px;
   }
   input,
   textarea,
@@ -118,12 +119,18 @@
   }
   .display {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    font-stretch: 92%;
+    letter-spacing: -0.035em;
   }
+  /* Emphasis inside a headline is red, never italic (Archivo ships upright only here). */
   .display em,
   em.display {
-    font-style: italic;
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .rule {
+    border-top: 1px solid var(--color-ink);
   }
   .eyebrow {
     font-size: 12px;
@@ -312,7 +319,7 @@
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(180, 83, 42, 0.18), rgba(180, 83, 42, 0) 68%);
+  background: radial-gradient(circle, rgba(212, 42, 36, 0.12), rgba(212, 42, 36, 0) 68%);
   animation: glow 2.4s ease-in-out infinite;
   pointer-events: none;
 }

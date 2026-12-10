@@ -1,5 +1,5 @@
 import { PageHero } from '@/components/PageHero';
-import { IMG } from '@/assets/images';
+import { ALT, IMG } from '@/assets/images';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Copy, Download, FileText, ImagePlus, MessageCircle, Pin, PinOff, Share2, Trash2, X } from 'lucide-react';
 import { Button, Chip } from '@/components/ui';
@@ -45,7 +45,7 @@ export function FeedView() {
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <PageHero image={IMG.posts} alt="Hands photographing a finished notebook page at a café table" position="center 40%" eyebrow="Your journal" title="Posts" subtitle="Share progress, thoughts, questions, photos and videos. Private to this browser — share any post out when you want to." />
+      <PageHero image={IMG.posts} alt={ALT.posts} position="center 45%" index="02" eyebrow="Your journal" title="Posts" subtitle="Share progress, thoughts, questions, photos and videos. Private to this browser — share any post out when you want to." />
 
       <Composer key={logDay ?? 'new'} initialLogDay={logDay && isDayKey(logDay) ? logDay : null} today={today} />
 
@@ -199,7 +199,7 @@ function Composer({ initialLogDay, today }: { initialLogDay: DayKey | null; toda
           {drafts.length > 0 && (
             <ul className={cn('mt-3 grid gap-2', drafts.length === 1 ? 'grid-cols-1' : 'grid-cols-2')}>
               {drafts.map((d, i) => (
-                <li key={d.url} className="relative overflow-hidden rounded-[12px] bg-surface-muted">
+                <li key={d.url} className="relative overflow-hidden rounded-[4px] bg-surface-muted">
                   {d.type === 'image' ? <img src={d.url} alt={`Attachment ${i + 1}`} className="max-h-[260px] w-full object-cover" /> : <video src={d.url} className="max-h-[260px] w-full bg-ink object-contain" controls muted playsInline />}
                   <button
                     type="button"
@@ -241,11 +241,11 @@ function Composer({ initialLogDay, today }: { initialLogDay: DayKey | null; toda
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
         <div className="-ml-2 flex min-w-0 items-center">
           <input ref={fileRef} id={`${id}-f`} type="file" accept="image/*,video/*" multiple className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
-          <label htmlFor={`${id}-f`} className="flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[14px] font-semibold text-accent hover:bg-accent-soft" title="Add photos or videos">
+          <label htmlFor={`${id}-f`} className="flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 text-[14px] font-semibold text-accent hover:bg-accent-soft" title="Add photos or videos">
             <ImagePlus size={19} aria-hidden />
             <span className="max-[419px]:sr-only">Photo/video</span>
           </label>
-          <button type="button" onClick={() => setText((t) => (t.trim() ? `${t.trim()}\n\n${logText(today)}` : logText(today)).slice(0, POST_MAX))} className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[14px] font-semibold text-accent hover:bg-accent-soft" title="Insert today’s log">
+          <button type="button" onClick={() => setText((t) => (t.trim() ? `${t.trim()}\n\n${logText(today)}` : logText(today)).slice(0, POST_MAX))} className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 text-[14px] font-semibold text-accent hover:bg-accent-soft" title="Insert today’s log">
             <FileText size={18} aria-hidden />
             <span className="max-[419px]:sr-only">Today’s log</span>
           </button>
@@ -298,14 +298,14 @@ function MediaItem({ m, single, blobs }: { m: MediaRef; single: boolean; blobs: 
     if (blob) blobs.current.set(m.id, blob);
   }, [blob, m.id, blobs]);
   const h = single ? 'max-h-[460px]' : 'h-[180px] sm:h-[220px]';
-  if (missing) return <div className={cn('flex items-center justify-center rounded-[12px] bg-surface-muted px-3 text-center text-[13px] text-ink-quiet', h)}>This {m.type} isn’t stored in this browser.</div>;
-  if (!url) return <div className={cn('animate-pulse rounded-[12px] bg-surface-muted', h)} />;
+  if (missing) return <div className={cn('flex items-center justify-center rounded-[4px] bg-surface-muted px-3 text-center text-[13px] text-ink-quiet', h)}>This {m.type} isn’t stored in this browser.</div>;
+  if (!url) return <div className={cn('animate-pulse rounded-[4px] bg-surface-muted', h)} />;
   return m.type === 'image' ? (
-    <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[12px] bg-surface-muted">
+    <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[4px] bg-surface-muted">
       <img src={url} alt={m.name || 'Photo'} className={cn('w-full', single ? 'max-h-[460px] object-contain' : 'h-full object-cover', h)} loading="lazy" />
     </a>
   ) : (
-    <video src={url} controls playsInline preload="metadata" className={cn('w-full rounded-[12px] bg-ink object-contain', h)} />
+    <video src={url} controls playsInline preload="metadata" className={cn('w-full rounded-[4px] bg-ink object-contain', h)} />
   );
 }
 
@@ -415,7 +415,7 @@ function PostCard({ post, today }: { post: Post; today: DayKey }) {
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 placeholder={post.kind === 'question' ? 'What did you find out?' : 'Add a follow-up'}
-                className="block min-h-[48px] w-full resize-none rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-tertiary focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)] focus:outline-none"
+                className="block min-h-[48px] w-full resize-none rounded-[4px] border border-line-strong bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-tertiary focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)] focus:outline-none"
               />
               <Button type="submit" variant="primary" size="md" disabled={!reply.trim()}>
                 {post.kind === 'question' ? 'Answer' : 'Reply'}
@@ -424,7 +424,7 @@ function PostCard({ post, today }: { post: Post; today: DayKey }) {
           )}
 
           {confirming ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[12px] bg-danger-soft px-3 py-2" role="alert">
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[4px] bg-danger-soft px-3 py-2" role="alert">
               <span className="flex-1 text-[14px] font-medium text-[#8e2a2c]">Delete this post{post.media.length ? ' and its media' : ''}? This can’t be undone.</span>
               <Button size="sm" variant="secondary" onClick={() => setConfirming(false)}>
                 Cancel
@@ -459,16 +459,16 @@ function PostCard({ post, today }: { post: Post; today: DayKey }) {
           )}
 
           {sharing && (
-            <div className="anim-fade-up mt-2 flex flex-wrap gap-2 rounded-[12px] bg-surface-muted p-2">
+            <div className="anim-fade-up mt-2 flex flex-wrap gap-2 rounded-[4px] bg-surface-muted p-2">
               <a
                 href={`https://x.com/intent/post?text=${encodeURIComponent(text.slice(0, 270))}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-ink px-3 text-[14px] font-semibold text-white hover:bg-black"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] bg-ink px-3 text-[14px] font-semibold text-white hover:bg-black"
               >
                 <span aria-hidden className="text-[15px] font-bold">𝕏</span> Post on X
               </a>
-              <button type="button" onClick={() => void copy()} className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-surface px-3 text-[14px] font-semibold text-ink hover:bg-white">
+              <button type="button" onClick={() => void copy()} className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] bg-surface px-3 text-[14px] font-semibold text-ink hover:bg-white">
                 <Copy size={15} aria-hidden /> Copy text
               </button>
               {post.media.map((m, i) => (
@@ -498,7 +498,7 @@ function DownloadMedia({ m, n, blobs }: { m: MediaRef; n: number; blobs: React.M
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }}
-      className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-surface px-3 text-[14px] font-semibold text-ink hover:bg-white"
+      className="inline-flex min-h-[40px] items-center gap-2 rounded-[4px] bg-surface px-3 text-[14px] font-semibold text-ink hover:bg-white"
     >
       <Download size={15} aria-hidden /> {m.type === 'video' ? 'Video' : 'Photo'} {n}
     </button>

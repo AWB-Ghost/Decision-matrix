@@ -1,5 +1,5 @@
 import { PageHero } from '@/components/PageHero';
-import { IMG } from '@/assets/images';
+import { ALT, IMG } from '@/assets/images';
 import { useMemo, useState } from 'react';
 import { ArrowRight, Flame, Smile, Star, Target, Trophy, CalendarDays, MessageSquareText } from 'lucide-react';
 import { Segmented } from '@/components/ui';
@@ -29,7 +29,7 @@ export function DashboardView() {
 
   return (
     <div>
-      <PageHero image={IMG.stones} alt="Balanced stones on a misty lake shore at dawn" position="center 60%" eyebrow="Your record" title="Dashboard" subtitle="How your days have gone — a mirror, not a scorecard." />
+      <PageHero image={IMG.stones} alt={ALT.stones} position="center" index="03" eyebrow="Your record" title="Dashboard" subtitle="How your days have gone — a mirror, not a scorecard." />
       <div className="mt-5 flex flex-wrap items-end justify-end gap-4">
         <Segmented
           label="Time range"
@@ -49,7 +49,7 @@ export function DashboardView() {
             <p className="text-[16px] font-semibold">Your dashboard fills in as you log.</p>
             <p className="mt-1 max-w-[56ch] text-[14.5px] text-ink-secondary">Add a few tasks on Today, tick them off, rate them, and answer the evening reflection. The course suggests 10 days before looking for patterns.</p>
           </div>
-          <a href="#/today" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 text-[15px] font-semibold text-white hover:bg-accent-strong">
+          <a href="#/today" className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-4 text-[15px] font-semibold text-white hover:bg-accent-strong">
             Go to Today <ArrowRight size={16} aria-hidden />
           </a>
         </div>
@@ -128,7 +128,7 @@ export function DashboardView() {
           ) : (
             <div>
               <p className="text-[14.5px] leading-relaxed text-ink-secondary">18 quick questions map six time-management skills and suggest where to grow first.</p>
-              <a href="#/assess" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 text-[15px] font-semibold text-white hover:bg-accent-strong">
+              <a href="#/assess" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-accent px-4 text-[15px] font-semibold text-white hover:bg-accent-strong">
                 Take the assessment <ArrowRight size={16} aria-hidden />
               </a>
             </div>

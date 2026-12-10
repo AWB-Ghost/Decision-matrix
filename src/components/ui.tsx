@@ -11,12 +11,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none transition-[background-color,border-color,color,opacity] duration-150 disabled:opacity-45',
+          'inline-flex items-center justify-center gap-2 rounded-[2px] font-semibold select-none transition-[background-color,border-color,color,opacity] duration-150 disabled:opacity-45',
           size === 'lg' && 'min-h-[52px] px-6 text-[16px]',
           size === 'md' && 'min-h-[44px] px-5 text-[15px]',
           size === 'sm' && 'min-h-[36px] px-3 text-[14px]',
-          variant === 'primary' && 'bg-ink text-[#fffdf9] hover:bg-[#3a3229] active:bg-[#3a3229]',
-          variant === 'secondary' && 'bg-surface text-ink border border-line hover:bg-surface-muted active:bg-surface-muted',
+          variant === 'primary' && 'bg-ink text-white hover:bg-accent active:bg-accent',
+          variant === 'secondary' && 'bg-surface text-ink border border-ink hover:bg-ink hover:text-white active:bg-ink active:text-white',
           variant === 'ghost' && 'text-accent hover:bg-accent-soft active:bg-accent-soft',
           variant === 'quiet' && 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
           variant === 'danger' && 'text-danger hover:bg-danger-soft active:bg-danger-soft',
@@ -41,7 +41,7 @@ export function CardHeader({ title, description, action, id }: { title: ReactNod
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 id={id} className="display text-[20px] leading-tight text-ink">
           {title}
         </h2>
         {description && <p className="mt-0.5 text-[14px] text-ink-secondary">{description}</p>}
@@ -98,7 +98,7 @@ export function BinaryChoice({
         aria-describedby={describedBy}
         data-name={name}
         onKeyDown={onKey}
-        className="grid grid-cols-2 gap-1 rounded-[14px] bg-surface-muted p-1"
+        className="grid grid-cols-2 gap-1 rounded-[4px] bg-surface-muted p-1"
       >
         {options.map(([v, text]) => {
           const selected = value === v;
@@ -113,7 +113,7 @@ export function BinaryChoice({
               tabIndex={focusable ? 0 : -1}
               onClick={() => onChange(v)}
               className={cn(
-                'rounded-[11px] font-semibold transition-[background-color,color,box-shadow] duration-150',
+                'rounded-[4px] font-semibold transition-[background-color,color,box-shadow] duration-150',
                 size === 'lg' ? 'min-h-[52px] text-[16px]' : 'min-h-[44px] text-[15px]',
                 selected
                   ? 'bg-surface text-accent shadow-[0_1px_3px_rgba(20,30,50,0.12),0_0_0_1px_var(--color-accent)]'
@@ -143,7 +143,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-[10px] bg-surface-muted p-0.5', className)}>
+    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-[4px] bg-surface-muted p-0.5', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -152,7 +152,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'min-h-[36px] rounded-[8px] px-3 text-[13px] font-semibold transition-colors duration-150',
+            'min-h-[36px] rounded-[4px] px-3 text-[13px] font-semibold transition-colors duration-150',
             value === o.value ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(20,30,50,0.1)]' : 'text-ink-secondary hover:text-ink',
           )}
         >
@@ -172,7 +172,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        'block min-h-[48px] w-full rounded-xl border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-tertiary transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
+        'block min-h-[48px] w-full rounded-[4px] border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-tertiary transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
         invalid ? 'border-danger' : 'border-line-strong',
         className,
       )}
@@ -190,7 +190,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
       ref={ref}
       aria-invalid={invalid || undefined}
       className={cn(
-        'block min-h-[88px] w-full resize-y rounded-xl border bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-tertiary focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
+        'block min-h-[88px] w-full resize-y rounded-[4px] border bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-tertiary focus:outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-soft)]',
         invalid ? 'border-danger' : 'border-line-strong',
         className,
       )}
@@ -244,12 +244,12 @@ export function Notice({ tone = 'neutral', icon, children, action }: { tone?: 'n
   return (
     <div
       className={cn(
-        'flex items-start gap-3 rounded-[14px] border px-4 py-3 text-[14px]',
+        'flex items-start gap-3 rounded-[4px] border px-4 py-3 text-[14px]',
         tone === 'neutral' && 'border-line bg-surface text-ink-secondary',
-        tone === 'warning' && 'border-[#ead9b8] bg-warning-soft text-[#6e4a10]',
-        tone === 'accent' && 'border-[#ecd0c0] bg-accent-soft text-[#8a3a18]',
+        tone === 'warning' && 'border-[#ecdcb0] bg-warning-soft text-[#6b4a00]',
+        tone === 'accent' && 'border-[#f6c9c5] bg-accent-soft text-[#a81d17]',
         tone === 'danger' && 'border-[#f1cfcf] bg-danger-soft text-[#8e2a2c]',
-        tone === 'success' && 'border-[#d3dfcc] bg-success-soft text-[#3d5639]',
+        tone === 'success' && 'border-[#c6e3d3] bg-success-soft text-[#16613c]',
       )}
     >
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
