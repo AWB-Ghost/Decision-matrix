@@ -195,6 +195,142 @@
 .anim-spin {
   animation: spin 900ms linear infinite;
 }
+
+/* ---------- App motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-rise {
+  animation: rise 420ms var(--ease-out-quiet) both;
+}
+.view-enter {
+  animation: rise 260ms var(--ease-out-quiet) both;
+}
+
+/* Splash / loading screen */
+@keyframes logo-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes logo-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+.splash-logo {
+  animation: logo-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.logo-anim .logo-path {
+  stroke-dasharray: 1;
+  animation: logo-draw 560ms 220ms var(--ease-out-quiet) both;
+}
+.logo-anim .logo-dot-a,
+.logo-anim .logo-dot-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-in 260ms var(--ease-out-quiet) both;
+}
+.logo-anim .logo-dot-a {
+  animation-delay: 640ms;
+}
+.logo-anim .logo-dot-b {
+  animation-delay: 720ms;
+}
+.splash-word {
+  animation: rise 420ms 260ms var(--ease-out-quiet) both;
+}
+.splash-tag {
+  animation: rise 420ms 380ms var(--ease-out-quiet) both;
+}
+.splash-track {
+  animation: fade-in 300ms 300ms both;
+}
+.splash-bar {
+  transform-origin: left;
+  animation: bar-fill var(--splash-ms, 1400ms) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.splash-glow {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(53, 103, 232, 0.16), rgba(53, 103, 232, 0) 68%);
+  animation: glow 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Charts */
+@keyframes radar-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.radar-shape {
+  transform-box: view-box;
+  transform-origin: 50% 51%;
+  animation: radar-in 600ms var(--ease-out-quiet) both;
+}
+@keyframes ring-in {
+  from {
+    stroke-dasharray: 0 var(--ring-c);
+  }
+}
+.score-ring {
+  animation: ring-in 900ms var(--ease-out-quiet) both;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -204,7 +340,8 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
-  .anim-spin {
+  .anim-spin,
+  .splash-glow {
     animation: none !important;
   }
 }

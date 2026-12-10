@@ -1,4 +1,5 @@
 import { getTriageRecommendation, type TriageCaseId, type TriageResult } from './triage';
+import { dayKey, isDayKey, type DayKey } from './dates';
 
 export interface Task {
   id: string;
@@ -12,6 +13,29 @@ export interface Task {
   done: boolean;
   createdAt: string;
   doneAt: string | null;
+  /** The local day this task is logged under. */
+  date: DayKey;
+  /** 1–5 "how did it go?", only once done. null = not rated. */
+  rating: number | null;
+}
+
+/** The four urgent/important quadrants of the classic matrix. */
+export type QuadrantId = 'both' | 'important' | 'urgent' | 'neither';
+export const QUADRANTS: Array<{ id: QuadrantId; title: string; short: string; color: string; soft: string }> = [
+  { id: 'both', title: 'Urgent & important', short: 'Urgent + important', color: 'var(--color-q-ui)', soft: 'var(--color-q-ui-soft)' },
+  { id: 'important', title: 'Important, not urgent', short: 'Important', color: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)' },
+  { id: 'urgent', title: 'Urgent, not important', short: 'Urgent', color: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)' },
+  { id: 'neither', title: 'Neither', short: 'Neither', color: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)' },
+];
+export function quadrantOf(t: Pick<Task, 'urgent' | 'important'>): QuadrantId {
+  if (t.urgent && t.important) return 'both';
+  if (t.important) return 'important';
+  if (t.urgent) return 'urgent';
+  return 'neither';
+}
+
+export function isValidRating(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 5;
 }
 
 export type BucketId = 'now' | 'soon' | 'schedule' | 'buffer' | 'later' | 'break';
@@ -66,10 +90,13 @@ export function groupByBucket(tasks: readonly Task[]): Record<BucketId, Task[]> 
 }
 
 // ---------- persistence (this browser only) ----------
+/** Version-1 key from the first release (a single list, no days). Read once for migration, never written. */
 export const STORAGE_KEY = 'triage.tasks.v1';
 export const TITLE_MAX = 160;
 
-function isTask(x: unknown): x is Task {
+type LegacyTask = Omit<Task, 'date' | 'rating'> & { date?: unknown; rating?: unknown };
+
+export function isTaskShape(x: unknown): x is LegacyTask {
   const t = x as Task;
   return (
     !!t &&
@@ -84,35 +111,26 @@ function isTask(x: unknown): x is Task {
   );
 }
 
-/** Parses stored JSON defensively; corrupt or foreign data yields an empty list rather than a crash. */
-export function parseStored(raw: string | null): Task[] {
+/** Fills in the day and rating for tasks saved before the daily log existed. */
+export function normalizeTask(t: LegacyTask): Task {
+  const created = new Date(t.createdAt);
+  const fallback = Number.isNaN(created.getTime()) ? dayKey() : dayKey(created);
+  return {
+    ...t,
+    doneAt: t.doneAt ?? null,
+    date: isDayKey(t.date) ? t.date : fallback,
+    rating: t.done && isValidRating(t.rating) ? t.rating : null,
+  };
+}
+
+/** Parses the version-1 list defensively; corrupt or foreign data yields an empty list rather than a crash. */
+export function parseLegacy(raw: string | null): Task[] {
   if (!raw) return [];
   try {
     const data = JSON.parse(raw) as { version?: number; tasks?: unknown[] };
     if (data?.version !== 1 || !Array.isArray(data.tasks)) return [];
-    return data.tasks.filter(isTask).map((t) => ({ ...t, doneAt: t.doneAt ?? null }));
+    return data.tasks.filter(isTaskShape).map(normalizeTask);
   } catch {
     return [];
-  }
-}
-
-export function serialize(tasks: readonly Task[]): string {
-  return JSON.stringify({ version: 1, tasks });
-}
-
-export function loadTasks(): { tasks: Task[]; storageOk: boolean } {
-  try {
-    return { tasks: parseStored(localStorage.getItem(STORAGE_KEY)), storageOk: true };
-  } catch {
-    return { tasks: [], storageOk: false };
-  }
-}
-
-export function saveTasks(tasks: readonly Task[]): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, serialize(tasks));
-    return true;
-  } catch {
-    return false;
   }
 }

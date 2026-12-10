@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test';
-import { addTask, answer } from './helpers';
+import { addTask, answer, open } from './helpers';
 
 const OUT = 'qa/screenshots';
 async function fill(page: Page) {
@@ -18,7 +18,7 @@ const shot = async (page: Page, name: string, fullPage = false) => {
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   test('empty, answering, list', async ({ page }) => {
-    await page.goto('/');
+    await open(page);
     await shot(page, 'mobile-empty-390');
     await page.getByLabel('Task', { exact: true }).fill('Weekly status meeting');
     await answer(page, 'Is it urgent?', 'Yes');
@@ -30,26 +30,41 @@ test.describe('mobile', () => {
     await page.getByLabel('Task', { exact: true }).fill('');
     await page.reload();
     await fill(page);
-    await page.getByRole('heading', { name: 'Your list' }).scrollIntoViewIfNeeded();
+    await page.getByRole('heading', { name: 'Task log' }).scrollIntoViewIfNeeded();
     await shot(page, 'mobile-list-390');
     await shot(page, 'mobile-full-390', true);
+    for (const r of ['feed', 'dashboard', 'assess', 'guide']) {
+      await page.goto(`/#/${r}`);
+      await shot(page, `mobile-${r}-390`, true);
+    }
+  });
+  test('intro and welcome', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(500);
+    await shot(page, 'mobile-splash-390');
+    await page.waitForTimeout(1800);
+    await shot(page, 'mobile-welcome-390', true);
   });
 });
 test.describe('320', () => {
   test.use({ viewport: { width: 320, height: 700 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   test('form at 320', async ({ page }) => {
-    await page.goto('/');
+    await open(page);
     await shot(page, 'mobile-320');
   });
 });
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   test('board', async ({ page }) => {
-    await page.goto('/');
+    await open(page);
     await shot(page, 'desktop-empty-1440');
     await fill(page);
     await page.getByRole('region', { name: 'Interruption buffer', exact: true }).getByRole('button', { name: /Weekly status meeting/ }).click();
     await shot(page, 'desktop-list-1440');
     await shot(page, 'desktop-full-1440', true);
+    for (const r of ['feed', 'dashboard', 'assess', 'guide']) {
+      await page.goto(`/#/${r}`);
+      await shot(page, `desktop-${r}-1440`, true);
+    }
   });
 });

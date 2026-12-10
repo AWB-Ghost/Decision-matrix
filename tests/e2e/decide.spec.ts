@@ -1,15 +1,25 @@
 import { expect, test } from '@playwright/test';
-import { addTask, answer, bucket } from './helpers';
+import { addTask, answer, bucket, open } from './helpers';
 
-test('empty first visit', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What should you do next?');
+test('first visit: intro, welcome, then an empty day', async ({ page }) => {
+  await open(page, '/', { onboarded: false });
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Decide what matters.');
+  await page.getByPlaceholder('Your first name').fill('Ada');
+  await page.getByRole('button', { name: 'Start with today' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your day');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your day');
+});
+
+test('empty day', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your day');
   await expect(page.getByText('Nothing here yet.')).toBeVisible();
   await expect(page.getByText('Answer the questions to see the recommendation.')).toBeVisible();
 });
 
 test('all eight cases land in the right group, and the list survives a reload', async ({ page }) => {
-  await page.goto('/');
+  await open(page);
   await addTask(page, 'Five minutes of scrolling', 'No', 'No', 'No');
   await addTask(page, 'Watch a series', 'No', 'No', 'Yes');
   await addTask(page, 'Call my parents', 'No', 'Yes', 'No');
@@ -39,7 +49,7 @@ test('all eight cases land in the right group, and the list survives a reload', 
 });
 
 test('live preview, recurring question, validation', async ({ page }) => {
-  await page.goto('/');
+  await open(page);
   await page.getByRole('button', { name: 'Add to list' }).click();
   await expect(page.getByRole('alert')).toHaveText('Name the task so you can find it in your list.');
   await page.getByLabel('Task', { exact: true }).fill('Expense report');
@@ -65,7 +75,7 @@ test('live preview, recurring question, validation', async ({ page }) => {
 });
 
 test('done, undo, edit moves groups, delete + undo, clear done', async ({ page }) => {
-  await page.goto('/');
+  await open(page);
   await addTask(page, 'Gym', 'No', 'Yes', 'Yes');
   await addTask(page, 'Reply to Sam', 'Yes', 'Yes', 'No');
 
@@ -91,10 +101,13 @@ test('done, undo, edit moves groups, delete + undo, clear done', async ({ page }
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(bucket(page, 'Attend to soon').getByText('Gym')).toBeVisible();
 
-  // done + clear done
+  // done, rate it, then delete it from the Done list
   await page.getByRole('checkbox', { name: 'Mark done: Reply to Sam' }).click();
-  await page.getByText('Done (1)').click();
-  await page.getByRole('button', { name: 'Clear done tasks' }).click();
+  await expect(page.getByRole('heading', { name: 'Done (1)' })).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'Rate Reply to Sam' }).getByRole('radio').nth(3).click();
+  await page.reload();
+  await expect(page.getByRole('radiogroup', { name: 'Rate Reply to Sam' }).getByRole('radio', { checked: true })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Delete Reply to Sam' }).click();
   await expect(page.getByText('1 open', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('1 open', { exact: true })).toBeVisible();
@@ -102,13 +115,22 @@ test('done, undo, edit moves groups, delete + undo, clear done', async ({ page }
 
 test('corrupt stored data does not break the page', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('triage.tasks.v1', '{broken'));
-  await page.goto('/');
+  await open(page);
+  await page.getByRole('button', { name: 'Start with today' }).click();
   await expect(page.getByText('Nothing here yet.')).toBeVisible();
+});
+
+test('version-1 tasks carry over and the old key is left untouched', async ({ page }) => {
+  const v1 = JSON.stringify({ version: 1, tasks: [{ id: 'a', title: 'Old task', urgent: false, important: true, moreThanFive: true, recurring: null, done: false, createdAt: new Date().toISOString(), doneAt: null }] });
+  await page.addInitScript((v) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('triage.tasks.v1', v); sessionStorage.setItem('seeded', '1'); } }, v1);
+  await open(page);
+  await expect(bucket(page, 'Schedule it').getByText('Old task')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('triage.tasks.v1'))).toBe(v1);
 });
 
 test('keyboard: arrows answer, Enter adds', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop keyboard');
-  await page.goto('/');
+  await open(page);
   await page.getByLabel('Task', { exact: true }).fill('Plan the week');
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowLeft'); // urgent: No

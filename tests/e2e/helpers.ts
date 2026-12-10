@@ -22,3 +22,18 @@ export async function expectNoHorizontalOverflow(page: Page) {
   const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   expect(sw, `page is ${sw}px wide in a ${iw}px viewport`).toBeLessThanOrEqual(iw);
 }
+
+/**
+ * Open the app as a returning user (skips the welcome screen) with reduced motion, so the splash is short.
+ * The seed is only written when this browser has no Triage data yet, so reloads keep what a test saved.
+ */
+export async function open(page: Page, path = '/', { onboarded = true } = {}) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (onboarded)
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('triage.data.v2') && !localStorage.getItem('triage.tasks.v1'))
+        localStorage.setItem('triage.data.v2', JSON.stringify({ version: 2, tasks: [], reflections: {}, assessments: [], posts: [], profile: { name: '', onboarded: true } }));
+    });
+  await page.goto(path);
+  await expect(page.getByRole('status', { name: 'Loading Triage' })).toHaveCount(0);
+}

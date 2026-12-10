@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import { App } from './App';
 import { ToastProvider } from './components/Toast';
+import { DataProvider } from './state';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ToastProvider>
-      <App />
-    </ToastProvider>
+    <DataProvider>
+      <ToastProvider>
+        <App />
+      </ToastProvider>
+    </DataProvider>
   </StrictMode>,
 );

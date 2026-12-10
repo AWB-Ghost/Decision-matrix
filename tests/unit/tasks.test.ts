@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bucketFor, groupByBucket, needsRecurring, parseStored, serialize, type Task } from '@/lib/tasks';
+import { bucketFor, groupByBucket, needsRecurring, normalizeTask, parseLegacy, quadrantOf, type Task } from '@/lib/tasks';
 
 const t = (urgent: boolean, important: boolean, moreThanFive: boolean, recurring: boolean | null = null, done = false): Task => ({
   id: `${urgent}${important}${moreThanFive}${recurring}`,
@@ -11,6 +11,8 @@ const t = (urgent: boolean, important: boolean, moreThanFive: boolean, recurring
   done,
   createdAt: '2026-11-18T10:00:00.000Z',
   doneAt: null,
+  date: '2026-11-18',
+  rating: null,
 });
 
 describe('bucket mapping (all eight cases + recurring branch)', () => {
@@ -39,17 +41,34 @@ describe('bucket mapping (all eight cases + recurring branch)', () => {
     const g = groupByBucket([t(false, true, true), t(false, true, true, null, true)].map((x, k) => ({ ...x, id: String(k) })));
     expect(g.schedule).toHaveLength(1);
   });
+
+  it('maps to the four quadrants', () => {
+    expect(quadrantOf(t(true, true, false))).toBe('both');
+    expect(quadrantOf(t(false, true, false))).toBe('important');
+    expect(quadrantOf(t(true, false, false))).toBe('urgent');
+    expect(quadrantOf(t(false, false, false))).toBe('neither');
+  });
 });
 
-describe('storage parsing', () => {
-  it('round-trips', () => {
-    const tasks = [t(true, true, false)];
-    expect(parseStored(serialize(tasks))).toEqual(tasks);
+describe('version-1 migration', () => {
+  it('gives old tasks a day from createdAt and no rating', () => {
+    const { date, rating, ...legacy } = t(true, true, false);
+    void date;
+    void rating;
+    const raw = JSON.stringify({ version: 1, tasks: [{ ...legacy, createdAt: new Date(2026, 10, 18, 9).toISOString() }] });
+    const [m] = parseLegacy(raw);
+    expect(m.date).toBe('2026-11-18');
+    expect(m.rating).toBeNull();
   });
   it('ignores corrupt, foreign or wrong-version data instead of crashing', () => {
-    expect(parseStored(null)).toEqual([]);
-    expect(parseStored('{not json')).toEqual([]);
-    expect(parseStored('{"version":2,"tasks":[]}')).toEqual([]);
-    expect(parseStored(JSON.stringify({ version: 1, tasks: [{ id: 1 }, t(false, false, false)] }))).toHaveLength(1);
+    expect(parseLegacy(null)).toEqual([]);
+    expect(parseLegacy('{not json')).toEqual([]);
+    expect(parseLegacy('{"version":2,"tasks":[]}')).toEqual([]);
+    expect(parseLegacy(JSON.stringify({ version: 1, tasks: [{ id: 1 }, t(false, false, false)] }))).toHaveLength(1);
+  });
+  it('drops a rating on a task that is not done, and invalid ratings', () => {
+    expect(normalizeTask({ ...t(true, true, false), rating: 4 }).rating).toBeNull();
+    expect(normalizeTask({ ...t(true, true, false, null, true), rating: 4 }).rating).toBe(4);
+    expect(normalizeTask({ ...t(true, true, false, null, true), rating: 9 }).rating).toBeNull();
   });
 });
