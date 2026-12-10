@@ -1,3 +1,5 @@
+import { PageHero, glass } from '@/components/PageHero';
+import { IMG } from '@/assets/images';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -19,32 +21,34 @@ export function AssessView() {
 
 function Intro({ onStart }: { onStart: () => void }) {
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
-      <div>
-        <p className="eyebrow">Self-assessment</p>
-        <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[38px]">How do you handle your time?</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-relaxed text-ink-secondary">
-          18 multiple-choice questions, about three minutes. You’ll get a map of six skills, your strongest one, and a short plan for the two areas where you can grow most. Retake it every few weeks to see your progress.
-        </p>
-        <ul className="mt-6 grid gap-2 sm:grid-cols-2">
-          {DIMENSIONS.map((d) => (
-            <li key={d.id} className="card p-3.5">
-              <p className="text-[15px] font-semibold text-ink">{d.title}</p>
-              <p className="mt-0.5 text-[13.5px] leading-snug text-ink-secondary">{d.blurb}</p>
-            </li>
-          ))}
-        </ul>
-        <Button variant="primary" size="lg" className="mt-6 min-w-[220px]" onClick={onStart}>
-          Start the assessment <ArrowRight size={18} aria-hidden />
-        </Button>
-        <p className="mt-3 text-[13px] text-ink-quiet">Answer for how things usually are, not how you’d like them to be. Your answers stay in this browser.</p>
+    <>
+      <PageHero image={IMG.trail} alt="A walker on a winding trail through golden hills at sunrise" position="center 70%" eyebrow="Self-assessment" title="How do you handle your time?" />
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p className="max-w-[58ch] text-[16px] leading-relaxed text-ink-secondary">
+            18 multiple-choice questions, about three minutes. You’ll get a map of six skills, your strongest one, and a short plan for the two areas where you can grow most. Retake it every few weeks
+            to see your progress.
+          </p>
+          <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+            {DIMENSIONS.map((d) => (
+              <li key={d.id} className="card p-3.5">
+                <p className="text-[15px] font-semibold text-ink">{d.title}</p>
+                <p className="mt-0.5 text-[13.5px] leading-snug text-ink-secondary">{d.blurb}</p>
+              </li>
+            ))}
+          </ul>
+          <Button variant="primary" size="lg" className="mt-6 min-w-[220px]" onClick={onStart}>
+            Start the assessment <ArrowRight size={18} aria-hidden />
+          </Button>
+          <p className="mt-3 text-[13px] text-ink-quiet">Answer for how things usually are, not how you’d like them to be. Your answers stay in this browser.</p>
+        </div>
+        <div className="card p-5">
+          <h2 className="text-[17px] font-semibold">How you’ll improve</h2>
+          <p className="mt-1 text-[14px] text-ink-secondary">The assessment is the first step of a loop you repeat.</p>
+          <ImprovementLoop active="assess" className="mt-3" />
+        </div>
       </div>
-      <div className="card p-5">
-        <h2 className="text-[17px] font-semibold">How you’ll improve</h2>
-        <p className="mt-1 text-[14px] text-ink-secondary">The assessment is the first step of a loop you repeat.</p>
-        <ImprovementLoop active="assess" className="mt-3" />
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -83,7 +87,12 @@ function Quiz({ onExit }: { onExit: () => void }) {
       setI(missing);
       return;
     }
-    const result: AssessmentResult = { id: crypto.randomUUID(), takenAt: new Date().toISOString(), answers, ...scored };
+    const result: AssessmentResult = {
+      id: crypto.randomUUID(),
+      takenAt: new Date().toISOString(),
+      answers,
+      ...scored,
+    };
     addAssessment(result);
     toast({ message: 'Assessment saved' });
     onExit();
@@ -134,7 +143,12 @@ function Quiz({ onExit }: { onExit: () => void }) {
                   on ? 'border-accent bg-accent-soft text-ink shadow-[0_0_0_1px_var(--color-accent)]' : 'border-line text-ink hover:border-line-strong hover:bg-surface-muted',
                 )}
               >
-                <span className={cn('flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12.5px] font-bold', on ? 'border-accent bg-accent text-white' : 'border-line-strong text-ink-secondary')}>
+                <span
+                  className={cn(
+                    'flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12.5px] font-bold',
+                    on ? 'border-accent bg-accent text-white' : 'border-line-strong text-ink-secondary',
+                  )}
+                >
                   {on ? <Check size={14} strokeWidth={3} aria-hidden /> : String.fromCharCode(65 + idx)}
                 </span>
                 {o.label}
@@ -169,17 +183,26 @@ function Results({ onRetake }: { onRetake: () => void }) {
   const level = levelFor(latest.overall);
   const focus = focusAreas(latest.scores);
   const best = strongest(latest.scores);
-  const tips = tipsFor(focus.map((d) => d.id), 4);
+  const tips = tipsFor(
+    focus.map((d) => d.id),
+    4,
+  );
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Self-assessment · {formatDayShort(latest.takenAt.slice(0, 10), today)}</p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[38px]">Your time skills</h1>
-        </div>
-        <Button variant="secondary" onClick={onRetake}>
-          <RotateCcw size={16} aria-hidden /> Retake
-        </Button>
+        <PageHero
+          className="w-full"
+          image={IMG.trail}
+          alt="A walker on a winding trail through golden hills at sunrise"
+          position="center 70%"
+          eyebrow={`Self-assessment · ${formatDayShort(latest.takenAt.slice(0, 10), today)}`}
+          title="Your time skills"
+          aside={
+            <button type="button" onClick={onRetake} className={cn('inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[15px] font-semibold', glass)}>
+              <RotateCcw size={16} aria-hidden /> Retake
+            </button>
+          }
+        />
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
@@ -198,7 +221,12 @@ function Results({ onRetake }: { onRetake: () => void }) {
               )}
             </div>
           </div>
-          <RadarChart axes={DIMENSIONS.map((d) => d.short)} values={DIMENSIONS.map((d) => latest.scores[d.id])} compare={prev ? DIMENSIONS.map((d) => prev.scores[d.id]) : undefined} className="mt-2" />
+          <RadarChart
+            axes={DIMENSIONS.map((d) => d.short)}
+            values={DIMENSIONS.map((d) => latest.scores[d.id])}
+            compare={prev ? DIMENSIONS.map((d) => prev.scores[d.id]) : undefined}
+            className="mt-2"
+          />
           {prev && (
             <p className="flex items-center justify-center gap-4 text-[12.5px] text-ink-secondary">
               <span className="inline-flex items-center gap-1.5">
@@ -310,14 +338,25 @@ function Results({ onRetake }: { onRetake: () => void }) {
                   </span>
                   <span className="w-[64px] shrink-0 text-right text-[14px] font-semibold text-ink tabular">
                     {a.overall}
-                    {before && <span className={cn('ml-1 text-[12px]', a.overall >= before.overall ? 'text-success-ink' : 'text-warning')}>{a.overall - before.overall >= 0 ? `+${a.overall - before.overall}` : a.overall - before.overall}</span>}
+                    {before && (
+                      <span className={cn('ml-1 text-[12px]', a.overall >= before.overall ? 'text-success-ink' : 'text-warning')}>
+                        {a.overall - before.overall >= 0 ? `+${a.overall - before.overall}` : a.overall - before.overall}
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
                     aria-label={`Delete result from ${formatDayShort(a.takenAt.slice(0, 10), today)}`}
                     onClick={() => {
                       removeAssessment(a.id);
-                      toast({ message: 'Result deleted', tone: 'info', action: { label: 'Undo', onClick: () => addAssessment(a) } });
+                      toast({
+                        message: 'Result deleted',
+                        tone: 'info',
+                        action: {
+                          label: 'Undo',
+                          onClick: () => addAssessment(a),
+                        },
+                      });
                     }}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-quiet hover:bg-surface-muted hover:text-danger"
                   >

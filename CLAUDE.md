@@ -19,7 +19,8 @@ Source of the rule: course *Take Charge of Your Time*, Module 1, Unit 2. Techniq
 - Posts are **private to the browser**; sharing out is always an explicit user action.
 - Charts, ratings, assessment scores and "runs" of logged days are allowed (owner request, Dec 2026). Still **no guilt language, no notifications, no leaderboards**; copy frames numbers as a mirror, not a scorecard. Coach reasons must read kindly and must not count today's unfinished tasks against the user.
 - Exactly 5 minutes counts as short (≤ 5). Urgent/important are the user's own definitions; never auto-classify tasks.
-- Calm, Apple-inspired look (system fonts, accent `#3567E8`, hairline borders, tokens in `src/index.css`), reduced-motion respected.
+- Warm editorial look (redesign 10 Dec 2026, references from Mobbin): cream paper canvas, ink text, terracotta accent `#A84A22` (AA on cream), sage/ochre secondaries, pill buttons, Instrument Serif display headings (bundled via `@fontsource`, no network), system sans body. Tokens in `src/index.css`. Reduced motion respected.
+- Photography: 8 images generated with Higgsfield, stored as WebP in `src/assets/img` and listed in `src/assets/images.ts` (about 425 kB). Each tab opens with a `PageHero` photo banner, and the Today image follows the time of day. `#/home` is the marketing landing page; first-time visitors land there, and the logo links back to it. The standalone build inlines images and fonts (`STANDALONE=1` → `assetsInlineLimit`), so `triage.html` is about 1.1 MB.
 
 ## Rules for working here
 - Keep `src/lib/` pure and tested; state in `src/state.tsx`; screens in `src/views/`; shared UI in `src/components/`.

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { addTask, expectNoHorizontalOverflow, open } from './helpers';
 
-const ROUTES = ['/#/today', '/#/feed', '/#/dashboard', '/#/assess', '/#/guide'];
+const ROUTES = ['/#/home', '/#/today', '/#/feed', '/#/dashboard', '/#/assess', '/#/guide'];
 
 const sizes = [[320, 700], [375, 812], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900]] as const;
 

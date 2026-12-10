@@ -1,3 +1,5 @@
+import { PageHero } from '@/components/PageHero';
+import { IMG } from '@/assets/images';
 import { useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
 import { Button, Chip, Notice } from '@/components/ui';
@@ -14,9 +16,7 @@ import { useData } from '@/state';
 export function GuideView() {
   return (
     <div>
-      <p className="eyebrow">Guide</p>
-      <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[38px]">How Triage works</h1>
-      <p className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-secondary">The decision rule, the improvement loop, a library of discipline and anti-procrastination techniques, and your data.</p>
+      <PageHero image={IMG.reading} alt="A quiet reading corner with an armchair and an open book in afternoon light" position="center 55%" eyebrow="Guide" title="How Triage works" subtitle="The decision rule, the improvement loop, a library of discipline and anti-procrastination techniques, and your data." />
       <HowItDecides />
       <Loop />
       <Techniques />

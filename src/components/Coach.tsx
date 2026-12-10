@@ -10,7 +10,7 @@ export function TipCard({ tip, reason, compact }: { tip: Tip; reason?: string; c
     <article className="card flex flex-col p-4">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-semibold text-accent-strong">{dimTitle(tip.dimension)}</span>
-        {tip.tags.includes('procrastination') && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-[#7f561f]">Anti-procrastination</span>}
+        {tip.tags.includes('procrastination') && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-[#7a5212]">Anti-procrastination</span>}
       </div>
       <h3 className="mt-2 text-[16px] font-semibold leading-snug text-ink">{tip.title}</h3>
       {reason && <p className="mt-1 text-[13px] italic leading-snug text-ink-quiet">{reason}</p>}

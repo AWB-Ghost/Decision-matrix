@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {toast.action && (
               <button
                 type="button"
-                className="-my-1 ml-1 min-h-[36px] rounded-lg px-2 font-semibold text-[#9db8ff] hover:bg-white/10"
+                className="-my-1 ml-1 min-h-[36px] rounded-lg px-2 font-semibold text-[#f0b08f] hover:bg-white/10"
                 onClick={() => {
                   toast.action!.onClick();
                   setToast(null);

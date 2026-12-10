@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'today' | 'feed' | 'dashboard' | 'assess' | 'guide';
-export const ROUTES: Route[] = ['today', 'feed', 'dashboard', 'assess', 'guide'];
+export type Route = 'home' | 'today' | 'feed' | 'dashboard' | 'assess' | 'guide';
+export const ROUTES: Route[] = ['home', 'today', 'feed', 'dashboard', 'assess', 'guide'];
 
 /** Hash routes, so the site works on any static host and from the single-file build (file://). */
 export function parseRoute(hash: string): Route {

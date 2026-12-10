@@ -1,3 +1,5 @@
+import { PageHero } from '@/components/PageHero';
+import { IMG } from '@/assets/images';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Copy, Download, FileText, ImagePlus, MessageCircle, Pin, PinOff, Share2, Trash2, X } from 'lucide-react';
 import { Button, Chip } from '@/components/ui';
@@ -43,9 +45,7 @@ export function FeedView() {
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <p className="eyebrow">Your journal</p>
-      <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[38px]">Posts</h1>
-      <p className="mt-1 text-[15px] text-ink-secondary">Share progress, thoughts, questions, photos and videos. Private to this browser — share any post out when you want to.</p>
+      <PageHero image={IMG.posts} alt="Hands photographing a finished notebook page at a café table" position="center 40%" eyebrow="Your journal" title="Posts" subtitle="Share progress, thoughts, questions, photos and videos. Private to this browser — share any post out when you want to." />
 
       <Composer key={logDay ?? 'new'} initialLogDay={logDay && isDayKey(logDay) ? logDay : null} today={today} />
 

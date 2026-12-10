@@ -11,11 +11,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none transition-[background-color,border-color,color,opacity] duration-150 disabled:opacity-45',
-          size === 'lg' && 'min-h-[50px] px-5 text-[16px]',
-          size === 'md' && 'min-h-[44px] px-4 text-[15px]',
+          'inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none transition-[background-color,border-color,color,opacity] duration-150 disabled:opacity-45',
+          size === 'lg' && 'min-h-[52px] px-6 text-[16px]',
+          size === 'md' && 'min-h-[44px] px-5 text-[15px]',
           size === 'sm' && 'min-h-[36px] px-3 text-[14px]',
-          variant === 'primary' && 'bg-accent text-white hover:bg-accent-strong active:bg-accent-strong',
+          variant === 'primary' && 'bg-ink text-[#fffdf9] hover:bg-[#3a3229] active:bg-[#3a3229]',
           variant === 'secondary' && 'bg-surface text-ink border border-line hover:bg-surface-muted active:bg-surface-muted',
           variant === 'ghost' && 'text-accent hover:bg-accent-soft active:bg-accent-soft',
           variant === 'quiet' && 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
@@ -246,10 +246,10 @@ export function Notice({ tone = 'neutral', icon, children, action }: { tone?: 'n
       className={cn(
         'flex items-start gap-3 rounded-[14px] border px-4 py-3 text-[14px]',
         tone === 'neutral' && 'border-line bg-surface text-ink-secondary',
-        tone === 'warning' && 'border-[#ecdcc2] bg-warning-soft text-[#6f4a17]',
-        tone === 'accent' && 'border-[#d6e1fb] bg-accent-soft text-[#24459c]',
+        tone === 'warning' && 'border-[#ead9b8] bg-warning-soft text-[#6e4a10]',
+        tone === 'accent' && 'border-[#ecd0c0] bg-accent-soft text-[#8a3a18]',
         tone === 'danger' && 'border-[#f1cfcf] bg-danger-soft text-[#8e2a2c]',
-        tone === 'success' && 'border-[#cde6dd] bg-success-soft text-[#1d5e4b]',
+        tone === 'success' && 'border-[#d3dfcc] bg-success-soft text-[#3d5639]',
       )}
     >
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}

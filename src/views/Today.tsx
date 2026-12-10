@@ -1,3 +1,5 @@
+import { PageHero, glass } from '@/components/PageHero';
+import { dayImage } from '@/assets/images';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, CornerDownRight, Pencil, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { BinaryChoice, Button, FieldError, Segmented, TextArea, TextInput } from '@/components/ui';
@@ -20,10 +22,10 @@ interface Answers {
 const EMPTY: Answers = { urgent: null, important: null, moreThanFive: null, recurring: null };
 
 const TONE: Record<Bucket['tone'], { dot: string; soft: string; text: string }> = {
-  accent: { dot: 'var(--color-accent)', soft: 'var(--color-accent-soft)', text: '#2a55c9' },
-  teal: { dot: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)', text: '#1c6656' },
-  amber: { dot: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)', text: '#7f561f' },
-  slate: { dot: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)', text: '#4d5560' },
+  accent: { dot: 'var(--color-accent)', soft: 'var(--color-accent-soft)', text: 'var(--color-accent-strong)' },
+  teal: { dot: 'var(--color-q-imp)', soft: 'var(--color-q-imp-soft)', text: '#3f5a3a' },
+  amber: { dot: 'var(--color-q-urg)', soft: 'var(--color-q-urg-soft)', text: '#7a5212' },
+  slate: { dot: 'var(--color-q-none)', soft: 'var(--color-q-none-soft)', text: '#5a5248' },
 };
 
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -75,29 +77,29 @@ export function TodayView() {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const hero = dayImage();
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
-          <p className="eyebrow">
-            {greeting()}
-            {data.profile.name ? `, ${data.profile.name}` : ''}
-          </p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink md:text-[38px]">{label === 'Today' ? 'Your day' : label}</h1>
-          <p className="mt-1 text-[15px] text-ink-secondary">{formatDayLong(day)}</p>
-        </div>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Choose day">
-          <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink hover:bg-surface-muted">
-            <ChevronLeft size={19} aria-hidden />
-          </button>
-          <Button variant={day === today ? 'secondary' : 'primary'} onClick={() => setDay(today)} disabled={day === today} className="min-w-[84px]">
-            Today
-          </Button>
-          <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink hover:bg-surface-muted">
-            <ChevronRight size={19} aria-hidden />
-          </button>
-        </div>
-      </div>
+      <PageHero
+        image={hero.src}
+        alt={hero.alt}
+        eyebrow={`${greeting()}${data.profile.name ? `, ${data.profile.name}` : ''}`}
+        title={label === 'Today' ? 'Your day' : label}
+        subtitle={formatDayLong(day)}
+        aside={
+          <div className="flex items-center gap-1.5" role="group" aria-label="Choose day">
+            <button type="button" onClick={() => setDay(addDays(day, -1))} aria-label="Previous day" className={cn('flex h-11 w-11 items-center justify-center rounded-full', glass)}>
+              <ChevronLeft size={19} aria-hidden />
+            </button>
+            <button type="button" onClick={() => setDay(today)} disabled={day === today} className={cn('min-h-[44px] min-w-[84px] rounded-full px-4 text-[15px] font-semibold disabled:opacity-60', day === today ? glass : 'bg-[#fffdf9] text-ink hover:bg-white')}>
+              Today
+            </button>
+            <button type="button" onClick={() => setDay(addDays(day, 1))} aria-label="Next day" className={cn('flex h-11 w-11 items-center justify-center rounded-full', glass)}>
+              <ChevronRight size={19} aria-hidden />
+            </button>
+          </div>
+        }
+      />
 
       <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-[520px]">
         <SummaryTile label="Open" value={String(open.length)} />
@@ -106,9 +108,9 @@ export function TodayView() {
       </dl>
 
       {intention && (
-        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#cde6dd] bg-success-soft px-4 py-3 sm:max-w-[760px]">
+        <div className="anim-fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#d3dfcc] bg-success-soft px-4 py-3 sm:max-w-[760px]">
           <Sparkles size={18} className="shrink-0 text-success" aria-hidden />
-          <p className="min-w-0 flex-1 text-[14.5px] text-[#1d5e4b]">
+          <p className="min-w-0 flex-1 text-[14.5px] text-[#3d5639]">
             <span className="font-semibold">Your one important thing{day === today ? ' today' : ''}:</span> {intention}
           </p>
           <Button
@@ -242,8 +244,8 @@ function CarryOver({ tasks, today, onMove, onToggle, onMoveAll }: { tasks: Task[
     <section aria-labelledby="carry-h" className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 bg-warning-soft px-4 py-2.5">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[40px] min-w-0 flex-1 items-center gap-2 text-left">
-          <ChevronDown size={18} className={cn('shrink-0 text-[#7f561f] transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
-          <h2 id="carry-h" className="text-[15.5px] font-semibold text-[#6f4a17]">
+          <ChevronDown size={18} className={cn('shrink-0 text-[#7a5212] transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
+          <h2 id="carry-h" className="text-[15.5px] font-semibold text-[#6e4a10]">
             Still open from earlier · {tasks.length}
           </h2>
         </button>

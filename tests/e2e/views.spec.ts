@@ -96,6 +96,15 @@ test('guide: techniques library filters, backup round-trip', async ({ page }) =>
   expect(some).toBeGreaterThan(5);
 });
 
+test('the landing page is reachable from the logo and returns to the app', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: 'Triage home' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Decide what matters.');
+  await expect(page.getByRole('img', { name: /writing in a notebook/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Open today' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your day');
+});
+
 test('every tab opens and has one h1', async ({ page }) => {
   await open(page);
   for (const [hash, h1] of [['#/feed', 'Posts'], ['#/dashboard', null], ['#/assess', 'How do you handle your time?'], ['#/guide', 'How Triage works'], ['#/today', 'Your day']] as const) {

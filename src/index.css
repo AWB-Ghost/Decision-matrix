@@ -3,42 +3,43 @@
 /* Tokens — docs/04_VISUAL_DESIGN_SYSTEM.md. Light first; dark mode intentionally deferred (post-MVP). */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', 'New York', ui-serif, Georgia, serif;
 
-  --color-canvas: #f7f8fa;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f3f6;
-  --color-ink: #15171b;
-  --color-ink-secondary: #606873;
-  --color-ink-tertiary: #89919e;
-  /* AA-safe variant of tertiary for small text on white */
-  --color-ink-quiet: #6b737f;
-  --color-line: #e5e8ee;
-  --color-line-strong: #d5dae2;
-  --color-accent: #3567e8;
-  --color-accent-strong: #2a55c9;
-  --color-accent-soft: #ebf1ff;
-  --color-success: #287d65;
-  --color-success-soft: #e6f3ee;
-  --color-success-ink: #1d6450; /* AA on tinted surfaces */
-  --color-warning: #a26a23;
-  --color-warning-soft: #f8efe1;
-  --color-danger: #c83f42;
-  --color-danger-soft: #fbeaea;
+  /* Warm editorial palette (redesign Dec 2026): cream paper, ink, terracotta accent, sage and ochre. */
+  --color-canvas: #f5f0e8;
+  --color-surface: #fffdf9;
+  --color-surface-muted: #efe8dc;
+  --color-ink: #1f1b16;
+  --color-ink-secondary: #5c544a;
+  --color-ink-tertiary: #8d8478;
+  --color-ink-quiet: #675e53; /* AA on cream and white */
+  --color-line: #e6dccd;
+  --color-line-strong: #d4c7b4;
+  --color-accent: #a84a22;
+  --color-accent-strong: #8f3f1d;
+  --color-accent-soft: #f6e4d8;
+  --color-success: #4f6b4a;
+  --color-success-soft: #e4ebdd;
+  --color-success-ink: #3d5639;
+  --color-warning: #94650f;
+  --color-warning-soft: #f5ead2;
+  --color-danger: #b8383a;
+  --color-danger-soft: #f8e4e2;
 
-  --color-q-ui: #4169d5; /* Urgent + important */
-  --color-q-ui-soft: #e9eeff;
-  --color-q-imp: #278875; /* Important, not urgent */
-  --color-q-imp-soft: #e5f3ef;
-  --color-q-urg: #b17b35; /* Urgent, not important */
-  --color-q-urg-soft: #faf0df;
-  --color-q-none: #87919f; /* Neither */
-  --color-q-none-soft: #eef0f3;
+  --color-q-ui: #a84a22; /* Urgent + important */
+  --color-q-ui-soft: #f6e4d8;
+  --color-q-imp: #5b7a55; /* Important, not urgent */
+  --color-q-imp-soft: #e4ebdf;
+  --color-q-urg: #a8761c; /* Urgent, not important */
+  --color-q-urg-soft: #f5ead2;
+  --color-q-none: #8a8175; /* Neither */
+  --color-q-none-soft: #ece6dc;
 
-  --radius-card: 16px;
-  --radius-action: 20px;
-  --radius-sheet: 22px;
-  --shadow-card: 0 2px 12px rgba(20, 30, 50, 0.035);
-  --shadow-sheet: 0 -8px 40px rgba(20, 30, 50, 0.12);
+  --radius-card: 22px;
+  --radius-action: 999px;
+  --radius-sheet: 26px;
+  --shadow-card: 0 1px 2px rgba(60, 40, 20, 0.04), 0 8px 28px rgba(60, 40, 20, 0.05);
+  --shadow-sheet: 0 -8px 40px rgba(60, 40, 20, 0.14);
 
   --ease-out-quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -115,10 +116,19 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
   }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .display em,
+  em.display {
+    font-style: italic;
+  }
   .eyebrow {
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-ink-secondary);
   }
@@ -302,7 +312,7 @@
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(53, 103, 232, 0.16), rgba(53, 103, 232, 0) 68%);
+  background: radial-gradient(circle, rgba(180, 83, 42, 0.18), rgba(180, 83, 42, 0) 68%);
   animation: glow 2.4s ease-in-out infinite;
   pointer-events: none;
 }

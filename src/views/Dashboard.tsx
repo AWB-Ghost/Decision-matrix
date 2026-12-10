@@ -1,3 +1,5 @@
+import { PageHero } from '@/components/PageHero';
+import { IMG } from '@/assets/images';
 import { useMemo, useState } from 'react';
 import { ArrowRight, Flame, Smile, Star, Target, Trophy, CalendarDays, MessageSquareText } from 'lucide-react';
 import { Segmented } from '@/components/ui';
@@ -27,12 +29,8 @@ export function DashboardView() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Your record</p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] md:text-[38px]">Dashboard</h1>
-          <p className="mt-1 text-[15px] text-ink-secondary">How your days have gone — a mirror, not a scorecard.</p>
-        </div>
+      <PageHero image={IMG.stones} alt="Balanced stones on a misty lake shore at dawn" position="center 60%" eyebrow="Your record" title="Dashboard" subtitle="How your days have gone — a mirror, not a scorecard." />
+      <div className="mt-5 flex flex-wrap items-end justify-end gap-4">
         <Segmented
           label="Time range"
           value={range}

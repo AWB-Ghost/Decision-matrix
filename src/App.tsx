@@ -6,7 +6,8 @@ import { cn } from '@/lib/cn';
 import { greeting } from '@/lib/dates';
 import { navigate, useRoute, type Route } from '@/router';
 import { useData } from '@/state';
-import { Splash, Welcome } from '@/views/Intro';
+import { Splash } from '@/views/Intro';
+import { Landing } from '@/views/Landing';
 import { TodayView } from '@/views/Today';
 import { DashboardView } from '@/views/Dashboard';
 import { AssessView } from '@/views/Assess';
@@ -22,6 +23,7 @@ const NAV: Array<{ id: Route; label: string; icon: LucideIcon }> = [
 ];
 
 const TITLES: Record<Route, string> = {
+  home: 'Decide what matters',
   today: 'Today',
   feed: 'Posts',
   dashboard: 'Dashboard',
@@ -31,17 +33,26 @@ const TITLES: Record<Route, string> = {
 
 export function App() {
   const { data, setProfile } = useData();
+  const route = useRoute();
   const [booting, setBooting] = useState(true);
   const done = useCallback(() => setBooting(false), []);
+  useEffect(() => {
+    if (route === 'home' || !data.profile.onboarded) document.title = 'Triage — decide what matters, without the overwhelm';
+  }, [route, data.profile.onboarded]);
   if (booting) return <Splash firstVisit={!data.profile.onboarded} onDone={done} />;
-  if (!data.profile.onboarded) {
+  if (!data.profile.onboarded || route === 'home') {
     return (
-      <Welcome
-        onStart={(name, next) => {
-          setProfile({ name, onboarded: true });
-          navigate(next);
-        }}
-      />
+      <main className="view-enter">
+        <Landing
+          onboarded={data.profile.onboarded}
+          name={data.profile.name}
+          onStart={(name, next) => {
+            setProfile({ name: name || data.profile.name, onboarded: true });
+            if (route === next) window.dispatchEvent(new HashChangeEvent('hashchange'));
+            navigate(next);
+          }}
+        />
+      </main>
     );
   }
   return <Shell />;
@@ -68,22 +79,22 @@ function Shell() {
       <button type="button" onClick={() => mainRef.current?.focus()} className="sr-only-focusable fixed left-3 top-3 z-[90] rounded-lg bg-surface px-3 py-2 text-[14px] font-semibold text-accent shadow">
         Skip to content
       </button>
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/80 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[1160px] items-center justify-between gap-4 px-5 pb-2.5 pt-[max(12px,env(safe-area-inset-top))] max-[359px]:px-4 lg:px-10">
-          <a href="#/today" className="flex min-h-[44px] items-center gap-2 rounded-lg" aria-label="Triage — today">
-            <LogoMark size={28} />
-            <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Triage</span>
+          <a href="#/home" className="flex min-h-[44px] items-center gap-2.5 rounded-lg" aria-label="Triage home">
+            <LogoMark size={30} />
+            <span className="display text-[26px] leading-none text-ink">Triage</span>
           </a>
           <nav aria-label="Main" className="hidden md:block">
-            <ul className="flex items-center gap-1 rounded-[14px] bg-surface-muted p-1">
+            <ul className="flex items-center gap-1 rounded-full border border-line bg-surface/70 p-1">
               {NAV.map((n) => (
                 <li key={n.id}>
                   <a
                     href={`#/${n.id}`}
                     aria-current={route === n.id ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-[38px] items-center gap-2 rounded-[10px] px-3.5 text-[14px] font-semibold transition-colors duration-150',
-                      route === n.id ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(20,30,50,0.1)]' : 'text-ink-secondary hover:text-ink',
+                      'flex min-h-[38px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors duration-150',
+                      route === n.id ? 'bg-ink text-[#fffdf9]' : 'text-ink-secondary hover:text-ink',
                     )}
                   >
                     <n.icon size={16} aria-hidden />
@@ -93,7 +104,10 @@ function Shell() {
               ))}
             </ul>
           </nav>
-          <p className="hidden text-[13.5px] text-ink-secondary lg:block">
+          <p className="hidden items-center gap-2 text-[13.5px] text-ink-secondary lg:flex">
+            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white">
+              {(data.profile.name.trim().charAt(0) || 'Y').toUpperCase()}
+            </span>
             {greeting()}
             {data.profile.name ? `, ${data.profile.name}` : ''}
           </p>
@@ -115,7 +129,7 @@ function Shell() {
         </div>
       </main>
 
-      <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <ul className="mx-auto grid max-w-[560px] grid-cols-5">
           {NAV.map((n) => {
             const on = route === n.id;
@@ -124,9 +138,9 @@ function Shell() {
                 <a
                   href={`#/${n.id}`}
                   aria-current={on ? 'page' : undefined}
-                  className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold transition-colors', on ? 'text-accent' : 'text-ink-quiet')}
+                  className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11.5px] font-semibold transition-colors', on ? 'text-ink' : 'text-ink-quiet')}
                 >
-                  <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-accent-soft')}>
+                  <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-ink text-[#fffdf9]')}>
                     <n.icon size={20} strokeWidth={on ? 2.3 : 1.9} aria-hidden />
                   </span>
                   {n.label}

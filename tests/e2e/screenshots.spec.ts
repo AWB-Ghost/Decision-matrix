@@ -11,6 +11,9 @@ async function fill(page: Page) {
   await addTask(page, 'Watch the new series', 'No', 'No', 'Yes');
 }
 const shot = async (page: Page, name: string, fullPage = false) => {
+  // Load lazy images before a full-page capture, then wait for every image to decode.
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((i) => (i.loading = 'eager')));
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage });
 };
@@ -33,7 +36,7 @@ test.describe('mobile', () => {
     await page.getByRole('heading', { name: 'Task log' }).scrollIntoViewIfNeeded();
     await shot(page, 'mobile-list-390');
     await shot(page, 'mobile-full-390', true);
-    for (const r of ['feed', 'dashboard', 'assess', 'guide']) {
+    for (const r of ['home', 'feed', 'dashboard', 'assess', 'guide']) {
       await page.goto(`/#/${r}`);
       await shot(page, `mobile-${r}-390`, true);
     }
@@ -62,7 +65,7 @@ test.describe('desktop', () => {
     await page.getByRole('region', { name: 'Interruption buffer', exact: true }).getByRole('button', { name: /Weekly status meeting/ }).click();
     await shot(page, 'desktop-list-1440');
     await shot(page, 'desktop-full-1440', true);
-    for (const r of ['feed', 'dashboard', 'assess', 'guide']) {
+    for (const r of ['home', 'feed', 'dashboard', 'assess', 'guide']) {
       await page.goto(`/#/${r}`);
       await shot(page, `desktop-${r}-1440`, true);
     }

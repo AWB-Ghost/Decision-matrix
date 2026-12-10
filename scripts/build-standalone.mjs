@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-execSync('npm run build', { cwd: root, stdio: 'inherit' });
+execSync('npm run build', { cwd: root, stdio: 'inherit', env: { ...process.env, STANDALONE: '1' } });
 const dist = `${root}dist`;
 let html = readFileSync(`${dist}/index.html`, 'utf8');
 const assets = readdirSync(`${dist}/assets`);

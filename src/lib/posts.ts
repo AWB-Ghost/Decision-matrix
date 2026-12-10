@@ -4,9 +4,9 @@ export type PostKind = 'progress' | 'thought' | 'question' | 'win';
 
 export const POST_KINDS: Array<{ id: PostKind; label: string; plural: string; color: string; soft: string }> = [
   { id: 'progress', label: 'Progress', plural: 'Progress', color: 'var(--color-accent-strong)', soft: 'var(--color-accent-soft)' },
-  { id: 'thought', label: 'Thought', plural: 'Thoughts', color: '#4d5560', soft: 'var(--color-q-none-soft)' },
-  { id: 'question', label: 'Question', plural: 'Questions', color: '#7f561f', soft: 'var(--color-q-urg-soft)' },
-  { id: 'win', label: 'Win', plural: 'Wins', color: '#1c6656', soft: 'var(--color-q-imp-soft)' },
+  { id: 'thought', label: 'Thought', plural: 'Thoughts', color: '#5a5248', soft: 'var(--color-q-none-soft)' },
+  { id: 'question', label: 'Question', plural: 'Questions', color: '#7a5212', soft: 'var(--color-q-urg-soft)' },
+  { id: 'win', label: 'Win', plural: 'Wins', color: '#3f5a3a', soft: 'var(--color-q-imp-soft)' },
 ];
 
 export interface MediaRef {
